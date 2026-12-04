@@ -105,12 +105,19 @@ static func first_firing(g)->bool:
 static func draw_furnace(g,p:Vector2):
  var rect=Rect2(p-Vector2(FORGE_SIZE.x/2,FORGE_SIZE.y),FORGE_SIZE)
  g.draw_texture_rect_region(FORGE,rect,FORGE_CROP)
+ # The smith keeps his fuel and fire irons against the masonry, inside its footprint.
+ HoldRawArt135.draw(g,Rect2(p+Vector2(-67,-20),Vector2(25,19)),"coal",Color(.77,.73,.67))
+ for end in [Vector2(38,-16),Vector2(42,-15)]:
+  g.draw_line(p+Vector2(59,-2),p+end,Color("332e2a"),2.4,true)
+  g.draw_line(p+Vector2(55,-5),p+end,Color("a59a83"),.8,true)
  if g.state.opening<2:return
  # The painted coal bed catches a soft, shifting heat instead of flat flames.
  var heat_level=1.0
  if first_firing(g) and g.opening_scene.step==0:
-  heat_level=lerpf(.06,1.0,smoothstep(.1,1.5,g.opening_scene.age))
+  heat_level=lerpf(.06,1.0,smoothstep(.40,1.9,g.opening_scene.age))
  var pulse=(.8+.2*sin(g.clock*3.1))*heat_level
+ if first_firing(g) and HoldLivingForges148.bellows_pose(g)==1:pulse=minf(1.0,pulse+.24)
+ g.draw_texture_rect(HoldAmbientProps.glow_texture(),Rect2(p+Vector2(-76,-94),Vector2(152,81)),false,Color(1,.82,.52,pulse))
  for i in 3:
   var center=p+Vector2(-30+i*30,-73)
   for layer in 4:

@@ -1,5 +1,7 @@
 # Stonebridge · 0.125.4
 
+Next-build scene art uses the communal forge’s grip and smith markers, two depth layers for timber crossings, contact shadows in the Old Workings and painted wear along Pinewood’s existing routes. The four firing poses are captured in `forge147`, the near-rail walk in `frontier103`, and both mine and forest entrances in `opening146`.
+
 [Windows 0.125.4](https://github.com/tylerhamilton888/stellar-holds-first-fortune/releases/tag/v0.125.4) is published from `d996e81623a3`. [Source PR](https://github.com/tylerhamilton888/stellar-holds-first-fortune/pull/202) · [Release verification](https://github.com/tylerhamilton888/stellar-holds-first-fortune/actions/runs/45088282778) · [Published hashes](CURRENT_STATUS.md)
 
 Source work for the next build adds save-failure recovery and an editor-authored communal forge. Edit `rooms/communal_forge.tscn` to place fixtures and interaction markers. New fortunes seed furniture from those markers. Existing fortunes retain their saved furniture. Run `forge147` and `firstvisit99` for interaction and save-failure regressions. The optional Windows timing run is in [Testing](TESTING.md).

@@ -309,22 +309,56 @@ func draw_furnishing(o:Dictionary):
 
 func draw_room_floor():HoldBuildingArt.room_floor(self,s.area)
 const TRAIL_RIVER_BANK = Rect2(1155, 200, 160, 800)
+const BRIDGE_DECK = preload("res://assets/stonebridge_assembly/bridge-deck.png")
+const BRIDGE_RAIL = preload("res://assets/stonebridge_assembly/bridge-rail.png")
+const BANK_PLANTS = preload("res://assets/stonebridge_assembly/bank-plants.png")
+const BRIDGE_FRONT = Vector2(1235,753)
+
+func draw_bank(x:float, inward:float):
+ var outer=PackedVector2Array()
+ var lip=PackedVector2Array()
+ var wet=PackedVector2Array()
+ var view=Rect2(view_camera(),Vector2(960,540)).grow(24)
+ for y in range(200,1001,8):
+  if y<view.position.y-8 or y>view.end.y+8:continue
+  var turn=sin(y*.051+inward)*2.2+sin(y*.023-inward)*3.7
+  var edge=Vector2(x+inward*(4+turn),y)
+  outer.append(edge-Vector2(inward*(9+sin(y*.17)*2),0))
+  lip.append(edge)
+  wet.append(edge+Vector2(inward*(3+sin(y*.13)),0))
+ if lip.size()<2:return
+ var back=lip.duplicate();back.reverse()
+ g.draw_colored_polygon(outer+back,Color("54503a"))
+ g.draw_colored_polygon(wet+back,Color("49483a"))
+ g.draw_polyline(lip,Color("6b6953"),1.1,true)
+ for i in range(1,lip.size()-1):
+  var y=int(lip[i].y/8)
+  var scatter=HoldTerrainView.grain(y,int(inward)+3)
+  if scatter<.63:continue
+  var kind=posmod(y*13+int(inward),3)
+  var width=13+scatter*11 if kind!=1 else 12+scatter*5
+  var size=Vector2(width,width*(1.5 if kind==1 else .86))
+  var foot=lip[i]+Vector2(-inward*(2+4*scatter),3)
+  g.draw_texture_rect_region(BANK_PLANTS,Rect2(foot-size*Vector2(.5,.76),size),Rect2(kind*96,0,96,96))
+
 func draw_river():
- g.draw_rect(TRAIL_RIVER_BANK, Color("465950"))
- tile(4,Rect2(1170,200,130,800),160)
+ if not TRAIL_RIVER_BANK.grow(12).intersects(Rect2(view_camera(),Vector2(960,540))):return
+ tile(4,Rect2(1164,200,142,800),160)
+ draw_bank(1163,1)
+ draw_bank(1307,-1)
  for y in range(220,990,34):
   var phase=sin(g.clock*.8+y)*8
   g.draw_line(Vector2(1185+phase,y),Vector2(1275+phase,y+4),Color("609195"),2)
 func draw_bridge(offset_y:float=0):
- g.draw_rect(Rect2(1140,648+offset_y,190,108),Color("302d2b"))
- g.draw_set_transform(Vector2(1140,750+offset_y)-g.camera.round(),-PI/2)
- tile(1,Rect2(0,0,100,190),190,Color("d6be98"))
- g.draw_set_transform(-g.camera.round())
- for x in range(1144,1330,18):g.draw_line(Vector2(x,650+offset_y),Vector2(x,750+offset_y),Color("674c36"),1)
- for y in [649+offset_y,751+offset_y]:
-  g.draw_line(Vector2(1138,y),Vector2(1332,y),Color("47392e"),9)
-  g.draw_line(Vector2(1138,y-3),Vector2(1332,y-3),Color("c3a471"),3)
-  for x in [1140,1190,1280,1330]:g.draw_style_box(stone_style(Color("937650")),Rect2(x-6,y-15,12,25))
+ var foot=BRIDGE_FRONT+Vector2(0,offset_y)
+ var rect=Rect2(foot+Vector2(-105,-136),Vector2(210,141))
+ if not rect.grow(14).intersects(Rect2(view_camera(),Vector2(960,540))):return
+ var shade=PackedVector2Array([foot+Vector2(-69,-3),foot+Vector2(70,-3),foot+Vector2(66,9),foot+Vector2(-63,12)])
+ g.draw_colored_polygon(shade,Color(.08,.14,.13,.36))
+ g.draw_texture_rect(BRIDGE_DECK,rect,false,Color("e0d8c7"))
+
+func draw_bridge_rail(foot:Vector2):
+ g.draw_texture_rect(BRIDGE_RAIL,Rect2(foot+Vector2(-105,-40),Vector2(210,40)),false,Color("e0d8c7"))
 
 const TERRAIN=preload("res://assets/world-v50/terrain.png")
 func tile(index:int,rect:Rect2,unit:float=160,tint:Color=Color.WHITE):

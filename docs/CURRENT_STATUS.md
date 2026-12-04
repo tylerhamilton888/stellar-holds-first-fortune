@@ -2,6 +2,10 @@
 
 [Download Windows 0.125.4](https://github.com/tylerhamilton888/stellar-holds-first-fortune/releases/tag/v0.125.4). Extract the complete ZIP, then run FirstFortune.exe alongside FirstFortune.pck.
 
+## Next source build
+
+The next source build adds Borin’s first-firing poses, painted timber bridges, mining equipment contact shadows and wheel ruts on the Pinewood haul road. [Gameplay captures](stonebridge-playtest/first-day-art.png)
+
 ## Player walking animation
 
 The near and far boots exchange support in an eight-pose cycle with empty hands, the starting pick and the other hotbar equipment. Watch both feet on level ground, especially sideways and towards the camera. The two columns in the [gameplay recording](stonebridge-playtest/walk-0.125.4.mp4) follow the same walking inputs at the same speed. We also replayed all 260 movement samples using the PCK extracted from the Windows candidate.

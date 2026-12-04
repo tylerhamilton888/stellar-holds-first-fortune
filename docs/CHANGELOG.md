@@ -1,3 +1,7 @@
+## Next build · Stonebridge at work
+
+Borin pumps the bellows and warms his hands. Timber bridges have stone ends and foreground rails. Mine benches and ore cast fitted shadows. Cart ruts follow Pinewood’s haul roads.
+
 ## 0.125.4 · Player walking animation
 
 Both boots now take a turn planting, pushing off and swinging through. The eight-pose walk follows distance traveled with empty hands or a selected tool, including the starting pick.

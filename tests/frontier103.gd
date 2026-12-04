@@ -57,6 +57,13 @@ func run():
  at(HoldFrontier103.archive_access(g));key(KEY_E);check(g.panel_id=="frontier_archive103" and g.menu_paused,"Upper archive has readable town records and charter law");await snap("archive-text");g.close_panel()
  g.surface.enter("trail");settle();at(Vector2(520,680));await snap("town-west")
  at(Vector2(1480,680));await snap("town-east")
+ at(Vector2(1140,733));Input.action_press("right")
+ for frame in 80:
+  g._process(1./60.)
+  if frame==37:await snap("crossing-near-rail")
+ Input.action_release("right")
+ check(g.player.x>=1330 and absf(g.player.y-733)<2,"Walk the full span alongside the near rail")
+ check(not g.surface.walkable(Vector2(1235,746)),"The river beyond the near railing blocks travel")
  for day in 15:
   s.elapsed=day*600
   for actor in g.surface.roads.people("trail"):

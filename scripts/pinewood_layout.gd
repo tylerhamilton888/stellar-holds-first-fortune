@@ -49,23 +49,43 @@ static func paths(plan: Dictionary) -> Array:
 
 
 
-static func road_texture(plan: Dictionary) -> Texture2D:
-	const SCALE = 3
-	const W = 627
-	const H = 360
-	var coverage = PackedFloat32Array();coverage.resize(W * H)
-	var roads = paths(plan)
+static func road_texture(plan: Dictionary, original_paths: Array, seed_value: int) -> Texture2D:
+	var roads = original_paths.duplicate(true)
+	if plan.is_empty():
+		var widths = []
+		for i in roads.size(): widths.append(34 if i == 0 else 17)
+		return paint_roads(roads, widths, seed_value)
 	roads[0].insert(0, Vector2(0, 650))
 	var saw = point(plan, "saw"); var rack = point(plan, "timber_pile"); var yard = point(plan, "yard")
 	roads.append(PackedVector2Array([saw + Vector2(0, 36), rack + Vector2(0, 36)]))
 	roads.append(PackedVector2Array([yard, (saw + rack) * 0.5 + Vector2(0, 38)]))
-	var widths = [35, 21, 17, 30, 32, 20, 20]
+	var widths = [35, 18, 14, 30, 32, 18, 18]
 	if plan.marks.has("spring_access"): widths.append_array([17, 25])
 	widths.append_array([29, 30])
+	return paint_roads(roads, widths, int(plan.seed))
+
+# Offset each wheel through the bend so the two ruts stay joined at corners.
+static func wheel_line(path, offset: float) -> PackedVector2Array:
+	var line = PackedVector2Array()
+	for i in path.size():
+		var incoming: Vector2 = path[maxi(0,i-1)].direction_to(path[i]).orthogonal()
+		var outgoing: Vector2 = path[i].direction_to(path[mini(i+1,path.size()-1)]).orthogonal()
+		var normal = (incoming + outgoing).normalized()
+		line.append(path[i] + normal * offset / maxf(.65,normal.dot(incoming if i > 0 else outgoing)))
+	return line
+
+static func paint_roads(roads: Array, widths: Array, seed_value: int) -> Texture2D:
+	const SCALE = 2
+	const W = 940
+	const H = 540
+	var coverage = PackedFloat32Array();coverage.resize(W * H)
+	var wheel_distance = PackedFloat32Array();wheel_distance.resize(W * H);wheel_distance.fill(20.0)
 	for i in roads.size():
+		var radius: float = widths[i]
+		var wheels = [wheel_line(roads[i],-14),wheel_line(roads[i],14)] if radius >= 25 else []
 		for j in roads[i].size() - 1:
 			var a: Vector2 = roads[i][j]; var b: Vector2 = roads[i][j + 1]
-			var radius: float = widths[i]
+			if a.is_equal_approx(b): continue
 			var region = Rect2(a, Vector2.ZERO).expand(b).grow(radius + 8)
 			var lo = Vector2i((region.position / SCALE).floor()).max(Vector2i.ZERO)
 			var hi = Vector2i((region.end / SCALE).ceil()).min(Vector2i(W - 1, H - 1))
@@ -73,16 +93,51 @@ static func road_texture(plan: Dictionary) -> Texture2D:
 				for x in range(lo.x, hi.x + 1):
 					var at = Vector2(x, y) * SCALE
 					var d = at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, b))
-					coverage[y * W + x] = maxf(coverage[y * W + x], radius + 8 - d)
+					var index = y * W + x
+					coverage[index] = maxf(coverage[index], radius + 8 - d)
+					for wheel in wheels:
+						if wheel[j] == wheel[j+1]: continue
+						var track = Geometry2D.get_closest_point_to_segment(at,wheel[j],wheel[j+1])
+						var taper = 0.0
+						if j==0: taper = maxf(0,1.0-track.distance_to(wheel[0])/22.0)
+						if j==wheel.size()-2: taper = maxf(taper,1.0-track.distance_to(wheel[-1])/22.0)
+						wheel_distance[index] = minf(wheel_distance[index],at.distance_to(track)+taper*4.0)
 	var im = Image.create(W, H, false, Image.FORMAT_RGBA8)
-	var noise = FastNoiseLite.new();noise.seed = int(plan.seed);noise.frequency = 0.034
+	var noise = FastNoiseLite.new();noise.seed = seed_value;noise.frequency = 0.034
+	# Sample the painted earth between the ferns. Mirror the patch at its
+	# boundaries so a haul road inherits the surrounding forest's brushwork.
+	var duff = DUFF.get_image()
+	if duff.is_compressed(): duff.decompress()
 	for y in H:
 		for x in W:
 			var depth = coverage[y * W + x]
 			if depth <= 0: continue
-			var n = noise.get_noise_2d(x * SCALE, y * SCALE); var grain = HoldTerrainView.grain(x, y)
-			var color = Color("85704b").lerp(Color("c5a776"), clampf(0.48 + n * 0.42 + grain * 0.17, 0, 1))
-			color.a = smoothstep(3, 20, depth + n * 8);im.set_pixel(x, y, color)
+			var n = noise.get_noise_2d(x * SCALE, y * SCALE)
+			var grain = .5 + noise.get_noise_2d(x*14.7,y*14.7)*.5
+			var edge = depth + n * 10 + (grain - .5) * 4
+			var soil = Color("685137").lerp(Color("b69b6c"),clampf(.50+n*.42+(grain-.5)*.30,0,1))
+			var painted = duff.get_pixel(245+absi(posmod(x,194)-97),43+absi(posmod(y,84)-42))
+			soil = soil.lerp(painted,.50 if edge<13 else .35)
+			var rut = wheel_distance[y*W+x] + n * 2.8
+			var wear = clampf(.39 + noise.get_noise_2d(x*.9,y*.9)*.75 + (grain-.5)*.20,.06,.66)
+			soil = soil.lightened((1.0-smoothstep(.4,2.0,absf(rut-4.0)))*wear*.21)
+			soil = soil.lerp(Color("513e2e"),(1.0-smoothstep(1.0,4.2,rut))*wear)
+			if edge < 13: soil = soil.lerp(Color("6b6440"),.34)
+			soil.a = smoothstep(2,9,edge)
+			im.set_pixel(x,y,soil)
+	# Broken needles, shallow roots and small stones gather on the verge.
+	var rng=RandomNumberGenerator.new();rng.seed=seed_value
+	for i in 14000:
+		var x=rng.randi_range(3,W-5);var y=rng.randi_range(3,H-4)
+		var depth=coverage[y*W+x]
+		if depth<4 or depth>17 or im.get_pixel(x,y).a<.45:continue
+		if i%5==0:
+			im.set_pixel(x,y,Color("75664d"));im.set_pixel(x+1,y,Color("aa9b7c"))
+		else:
+			var step=1 if i%2==0 else -1
+			im.set_pixel(x,y,Color("786445"));im.set_pixel(x+step,y+1,Color("967951"))
+			if i%9==0:
+				im.set_pixel(x+2*step,y+1,Color("716045"));im.set_pixel(x+3*step,y+2,Color("736447"))
 	return ImageTexture.create_from_image(im)
 
 static func draw_ground(g, plan: Dictionary):
