@@ -12,8 +12,15 @@ var resident_visits:Dictionary={}
 var outpost:Dictionary={}
 static func slot_path(slot:int)->String:
  return SAVE if slot==1 else "user://first_fortune_slot_%d.json" % clampi(slot,1,3)
+# Godot 4.4 on Windows removes an existing rename destination before moving the source.
+# Keep the prior file recoverable across a failed move or an interrupted promotion.
+static func recover_slot(path:String)->bool:
+ if FileAccess.file_exists(path) or not FileAccess.file_exists(path+".previous"):return true
+ return DirAccess.rename_absolute(path+".previous",path)==OK
+
 static func slot_summary(slot:int)->Dictionary:
  var path=slot_path(slot)
+ if not recover_slot(path):return {"exists":true,"valid":false}
  if not FileAccess.file_exists(path):return {"exists":false}
  var f=FileAccess.open(path,FileAccess.READ)
  if not f:return {"exists":true,"valid":false}
@@ -163,12 +170,24 @@ func save_world(geo:Geology,zone:String,pos:Vector2)->bool:
  var data={"dev_testing":test_session,"landmark_revision":551,"surface":surface,"hauling":hauling,"deepworks":deepworks,"hold_travel":hold_travel,"outpost":outpost,"region_travel":region_travel,"mountain":geo.mountain,"structures":geo.structures,"world_address":geo.world_address,"version":1,"ladders":ladders,"rescue_debt":rescue_debt,"combat":combat,"tracked_npc":tracked_npc,"npc_population_version":2,"dynasty":dynasty,"opening":opening,"claim_id":claim_id,"camp_stage":camp_stage,"active_site":active_site,"worlds":worlds,"road_trees":road_trees,"forestry":forestry,"appearance":appearance,"npc_appearances":npc_appearances,"inventory":inventory,"money":money,"tech":tech,"queue":queue,"market":market,"steel":steel,"worker":worker,"automaton":automaton,"priority":priority,"ship_stage":ship_stage,"launched":launched,"contract":contract,"bargain":bargain,"hospitality":hospitality,"elapsed":elapsed,"mined":mined,"seed_value":seed_value,"trees":trees,"discovered":discovered,"agents_enabled":agents_enabled,"volume":volume,"music_volume":music_volume,"ambience_volume":ambience_volume,"effects_volume":effects_volume,"footsteps_volume":footsteps_volume,"dialogue_volume":dialogue_volume,"shake":shake,"geo_seed":geo.seed_value,"cells":geo.cells,"damage":geo.damage,"geo_grid":Geology.TILE,"grain_bank":geo.grain_bank,"active_grains":geo.active_grains.keys(),"zone":zone,"x":pos.x,"y":pos.y}
  var f=FileAccess.open(save_path()+".tmp",FileAccess.WRITE)
  if not f:return false
- f.store_string(JSON.stringify(data));f.close()
- # Atomic replacement: a failed write never truncates the preceding save.
- return DirAccess.rename_absolute(save_path()+".tmp",save_path())==OK
+ var payload=JSON.stringify(data).to_utf8_buffer()
+ f.store_buffer(payload)
+ f.flush()
+ var complete=f.get_error()==OK and f.get_length()==payload.size()
+ f.close()
+ if not complete:return false
+ var path=save_path()
+ if not recover_slot(path):return false
+ var previous=path+".previous"
+ if FileAccess.file_exists(path) and DirAccess.rename_absolute(path,previous)!=OK:return false
+ if DirAccess.rename_absolute(path+".tmp",path)!=OK:
+  recover_slot(path)
+  return false
+ if FileAccess.file_exists(previous):DirAccess.remove_absolute(previous)
+ return true
 func load_world(geo:Geology)->Dictionary:
  resident_visits.clear()
- if not FileAccess.file_exists(save_path()):return {}
+ if not recover_slot(save_path()) or not FileAccess.file_exists(save_path()):return {}
  var f=FileAccess.open(save_path(),FileAccess.READ)
  if not f:return {}
  var d=JSON.parse_string(f.get_as_text())

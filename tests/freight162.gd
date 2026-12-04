@@ -180,4 +180,44 @@ func run():
  var other_before=normal(saved);g.state.active_site="hold"
  freight_check(not HoldEstateFreight.tick(g,a,saved,.1) and normal(saved)==other_before,"Other worksites are untouched")
  g.state.active_site="claim"
+ if OS.get_environment("STELLAR_MEASURE_FRAMES")=="1" and failed==0:
+  # Reuse the completed two-floor home, miner, upstairs chest and connected mine.
+  pile.cargo.stone=64
+  HoldEstateFreight.assign(g,"brann",pile_id,chest_id,"stone",true)
+  g.state.elapsed=30
+  var start_pos=worker().p
+  var holding=await measure_walk()
+  freight_check(worker().p!=start_pos or int(pile.cargo.get("stone",0))<64,"Measured holding includes an active freight carrier")
+  g.start_game(false);settle()
+  HoldFirstVisit99.begin(g);settle();g.surface.enter("trail",Vector2(950,345));settle()
+  var town=await measure_walk()
+  var report={"engine":Engine.get_version_info().string,"gpu":RenderingServer.get_video_adapter_name(),
+   "window_pixels":[root.size.x,root.size.y],"seed":replay_seed,"holding":holding,"town":town}
+  var report_file=FileAccess.open(output+"/frame-times.json",FileAccess.WRITE)
+  freight_check(report_file!=null,"Open timing report")
+  if report_file:report_file.store_string(JSON.stringify(report,"  "));report_file.close()
  print("FREIGHT162: %d passed / %d failed" % [passed,failed]);quit(1 if failed else 0)
+
+# Opt-in native measurements. Include simulation, presentation and display pacing.
+func measure_walk()->Dictionary:
+ var samples:Array[float]=[]
+ g.autosave=0
+ g.set_process(true)
+ for i in 20:await process_frame
+ var before=Time.get_ticks_usec()
+ var saved=g.save_game()
+ var save_ms=(Time.get_ticks_usec()-before)/1000.0
+ freight_check(saved,"Measured the normal autosave writer on this fortune")
+ var previous=Time.get_ticks_usec()
+ for direction in ["right","left","right","left"]:
+  Input.action_press(direction)
+  for i in 30:
+   await process_frame
+   var now=Time.get_ticks_usec()
+   samples.append((now-previous)/1000.0)
+   previous=now
+  Input.action_release(direction)
+ g.set_process(false)
+ freight_check(g.panel_id=="" and DisplayServer.get_name()!="headless","Measured an unpaused rendered walk")
+ samples.sort()
+ return {"frames":samples.size(),"median_ms":samples[59],"p95_ms":samples[113],"p99_ms":samples[118],"worst_ms":samples.back(),"save_ms":save_ms}

@@ -445,6 +445,12 @@ func _unhandled_input(e):
  if not playing or transition_left>0:return
  if panel_id == "" and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E and not e.shift_pressed and Headworks.act(self, Headworks.target(self)):
   get_viewport().set_input_as_handled();return
+ if panel_id=="" and e.is_action_pressed("interact") and not e.is_echo() and e is InputEventKey and not e.shift_pressed and HoldForge147.active(self):
+  var fixture=HoldForge147.target(self,surface.nearest())
+  if not fixture.is_empty():
+   surface.action(fixture.action)
+   get_viewport().set_input_as_handled()
+   return
  if depth_nav.input(e):get_viewport().set_input_as_handled();return
  if panel_id!="" and e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
   HoldMenuView.cycle_tab(self,-1 if e.keycode==KEY_PAGEUP else 1);get_viewport().set_input_as_handled();return
@@ -483,7 +489,7 @@ func _unhandled_input(e):
   elif e.keycode==KEY_C:open_creator(false)
   elif e.keycode==KEY_G:toggle_panel("world_map")
   elif e.keycode==KEY_J:toggle_panel("commission")
-  elif e.is_action_pressed("save"):save_game();notify("Hold saved.")
+  elif e.is_action_pressed("save"):request_save()
   elif e.is_action_pressed("inventory"):toggle_panel("inventory")
   elif e.is_action_pressed("manage"):toggle_panel("great_claim102" if HoldFrontier103.active(state) else "manage")
   elif e.is_action_pressed("help"):toggle_panel("help")
@@ -829,7 +835,7 @@ func update_effects(dt:float):
 func burst(p:Vector2,c:Color,num:int):
  for i in num:particles.append({"p":p,"v":Vector2(randf_range(-90,90),randf_range(-140,15)),"life":randf_range(.2,.65),"c":c.lightened(randf_range(0,.2)),"size":randf_range(2,4)})
 func notify(s:String):notice=s;notice_time=5.5
-func save_game():
+func save_game()->bool:
  if hotbar and playing:hotbar.data().selected=hotbar.selected()
  if surface:surface.remember()
  if deep:deep.remember()
@@ -837,7 +843,25 @@ func save_game():
  # Flush attracted pickups so an immediate save cannot lose a broken tile's yield.
  for d in drops:state.add(d.item,d.count)
  drops.clear()
- if not state.save_world(geo,zone,exterior_position if room_id!="" else player):notify("Save failed. Check disk permissions.")
+ if state.save_world(geo,zone,exterior_position if room_id!="" else player):return true
+ notify("Save failed. Check available disk space and folder permissions.")
+ return false
+
+func request_save(after_save:Callable=Callable()):
+ if save_game():
+  if after_save.is_valid():after_save.call()
+  else:notify("Hold saved.")
+  return
+ # The footer can be hidden by the pause menu or a map.
+ var dialog:AcceptDialog=get_node_or_null("SaveError")
+ if dialog==null:
+  dialog=AcceptDialog.new()
+  dialog.name="SaveError"
+  dialog.title="Could not save your fortune"
+  dialog.dialog_text=notice+" Your game is still open."
+  dialog.exclusive=true
+  add_child(dialog)
+ if not dialog.visible:dialog.popup_centered()
 func change_zone(z: String, mine_landing: Vector2 = Vector2.INF):
  if z!="mine" and surface:
   surface.enter("claim" if z=="claim" or state.active_site=="claim" else "hearthward");return
@@ -1380,7 +1404,7 @@ func open_panel(id:String,remember:bool=true):
   "ship":ship_panel()
   "pause":
    var grid=GridContainer.new();grid.columns=2;grid.add_theme_constant_override("h_separation",12);grid.add_theme_constant_override("v_separation",12);panel_body.add_child(grid)
-   for entry in [["Resume adventure",resume_adventure],["Save game",func():save_game();notify("Hold saved.")],["Skills · Y",func():open_panel("disciplines")],["Settings",func():open_panel("settings")],["Controls & field guide",func():open_panel("help")],["Build status · WIP",func():open_panel("build_status")],["Save and return to title",func():save_game();show_title()],["Save and quit",func():save_game();shutdown()]]:
+   for entry in [["Resume adventure",resume_adventure],["Save game",func():request_save()],["Skills · Y",func():open_panel("disciplines")],["Settings",func():open_panel("settings")],["Controls & field guide",func():open_panel("help")],["Build status · WIP",func():open_panel("build_status")],["Save and return to title",func():request_save(show_title)],["Save and quit",func():request_save(shutdown)]]:
     if entry[0]=="Build status · WIP" and not dev.active():continue
     var b=button(grid,entry[0],entry[1]);b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
    if dev.active():button(panel_body,"Dev Testing · F9",func():open_panel("dev_testing"))
@@ -1609,8 +1633,8 @@ func shutdown():
  get_tree().quit()
 func _notification(what):
  if what==NOTIFICATION_WM_CLOSE_REQUEST:
-  if playing:save_game()
-  shutdown()
+  if playing:request_save(shutdown)
+  else:shutdown()
 
 func smoke_boot():
  await get_tree().create_timer(.5).timeout

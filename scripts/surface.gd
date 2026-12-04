@@ -766,6 +766,9 @@ func hud():
   if placing.begins_with("yard:"):g.footer.text=HoldClaimYard.LABELS[placing.trim_prefix("yard:")]+" · LMB apply · Right click to finish"
   if g.fieldwork.prompt()!="" and placing=="":g.footer.text=g.fieldwork.prompt()
   if g.handworks.prompt()!="" and placing=="":g.footer.text=g.handworks.prompt()
+  if HoldForge147.active(g):
+   var fixture=HoldForge147.target(g,p)
+   if not fixture.is_empty():g.footer.text="E · "+str(fixture.name)
   if g.notice_time>0:g.footer.text=g.notice
   if g.handworks.busy_hands() and g.notice_time<=0:g.footer.text=g.handworks.prompt()
 func draw():
