@@ -209,7 +209,7 @@ func measure_walk()->Dictionary:
  var save_ms=(Time.get_ticks_usec()-before)/1000.0
  freight_check(saved,"Measured the manual save writer on this fortune")
  var enqueue_start=Time.get_ticks_usec()
- saved=g.save_game(true)
+ saved=g.autosave_game()
  var enqueue_ms=(Time.get_ticks_usec()-enqueue_start)/1000.0
  while g.state.autosave_thread!=null:
   await process_frame

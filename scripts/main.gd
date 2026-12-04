@@ -85,6 +85,7 @@ var popups:Array=[]
 var drops:Array=[]
 var agents:Array=[]
 var autosave=0.0
+var periodic_save=false
 var notice=""
 var notice_time=0.0
 var ui:Control
@@ -401,7 +402,7 @@ func _process(dt):
   deep.agents(dt)
   update_effects(dt)
   autosave+=dt
-  if autosave>45:save_game(true);autosave=0
+  if autosave>45:autosave_game();autosave=0
   if launching:
    launch_time+=dt
    if launch_time>6:
@@ -836,7 +837,14 @@ func update_effects(dt:float):
 func burst(p:Vector2,c:Color,num:int):
  for i in num:particles.append({"p":p,"v":Vector2(randf_range(-90,90),randf_range(-140,15)),"life":randf_range(.2,.65),"c":c.lightened(randf_range(0,.2)),"size":randf_range(2,4)})
 func notify(s:String):notice=s;notice_time=5.5
-func save_game(background:bool=false)->bool:
+func autosave_game()->bool:
+ # Keep using the public save hook so capture and replay subclasses can suppress all writes.
+ periodic_save=true
+ var saved=save_game()
+ periodic_save=false
+ return bool(saved)
+
+func save_game()->bool:
  if hotbar and playing:hotbar.data().selected=hotbar.selected()
  if surface:surface.remember()
  if deep:deep.remember()
@@ -844,7 +852,7 @@ func save_game(background:bool=false)->bool:
  # Flush attracted pickups so an immediate save cannot lose a broken tile's yield.
  for d in drops:state.add(d.item,d.count)
  drops.clear()
- if state.save_world(geo,zone,exterior_position if room_id!="" else player,background):return true
+ if state.save_world(geo,zone,exterior_position if room_id!="" else player,periodic_save):return true
  notify("Save failed. Check available disk space and folder permissions.")
  return false
 
