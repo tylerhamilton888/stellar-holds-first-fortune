@@ -103,7 +103,7 @@ func make_ui():
  var bottom=Panel.new();bottom.position=Vector2(12,460);bottom.size=Vector2(936,68);bottom.add_theme_stylebox_override("panel",map_plaque);add_child(bottom)
  info=Label.new();info.position=Vector2(25,467);info.size=Vector2(715,56);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;info.add_theme_font_size_override("font_size",16);add_child(info)
  enter_button=g.small_button(self,"Enter [E]",enter_location);enter_button.position=Vector2(765,476);enter_button.size=Vector2(170,37)
- quit_button=g.small_button(self,"Save & title",func():remember();g.save_game();g.show_title());quit_button.position=Vector2(405,290);quit_button.size=Vector2(150,40);quit_button.visible=false
+ quit_button=g.small_button(self,"Save & title",func():remember();g.request_save(g.show_title));quit_button.position=Vector2(405,290);quit_button.size=Vector2(150,40);quit_button.visible=false
 func toggle_view():
  floor_view=not floor_view;overview=false
  view_button.text="Floor plan [G]" if not floor_view else "Whole hold [G]"

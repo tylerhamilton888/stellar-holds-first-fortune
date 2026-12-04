@@ -63,7 +63,7 @@ func create_ui():
  var bottom=Panel.new();bottom.position=Vector2(12,455);bottom.size=Vector2(936,73);add_child(bottom)
  info=Label.new();info.position=Vector2(26,465);info.size=Vector2(680,56);info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;info.add_theme_font_size_override("font_size",17);add_child(info)
  enter_button=g.small_button(self,"Enter [E]",enter_location);enter_button.position=Vector2(755,470);enter_button.size=Vector2(175,40)
- quit_button=g.small_button(self,"Save & title",func():remember();g.save_game();g.show_title());quit_button.position=Vector2(405,265);quit_button.size=Vector2(150,45);quit_button.visible=false
+ quit_button=g.small_button(self,"Save & title",func():remember();g.request_save(g.show_title));quit_button.position=Vector2(405,265);quit_button.size=Vector2(150,45);quit_button.visible=false
 func build_world():
  roads=[PackedVector2Array([nodes.hold.p,Vector2(450,740),Vector2(650,740),Vector2(790,700),nodes.trail.p]),PackedVector2Array([nodes.trail.p,Vector2(1080,580),nodes.workings.p,Vector2(1490,420),nodes.old_delving.p]),PackedVector2Array([nodes.hold.p,Vector2(280,840),Vector2(305,1010),nodes.forest.p]),PackedVector2Array([nodes.trail.p,Vector2(1050,850),Vector2(1160,1070),nodes.wayfarer.p]),PackedVector2Array([nodes.wayfarer.p,Vector2(1690,1180),Vector2(1900,1080),nodes.copper_ridge.p]),PackedVector2Array([nodes.old_delving.p,Vector2(1890,510),Vector2(2020,690),nodes.copper_ridge.p])]
  var rng=RandomNumberGenerator.new();rng.seed=HoldWorldStyle.address_seed(g.state.seed_value,0,Vector2i.ZERO,26)

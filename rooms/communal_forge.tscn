@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[node name="CommunalForge" type="Node2D"]
+
+[node name="Furnace" type="Marker2D" parent="."]
+position = Vector2(345, 430)
+
+[node name="Borin" type="Marker2D" parent="."]
+position = Vector2(620, 410)
+
+[node name="Talk" type="Marker2D" parent="Borin"]
+position = Vector2(30, 45)
+
+[node name="Interact" type="Marker2D" parent="Furnace"]
+position = Vector2(0, 35)
+
+[node name="Footprint" type="ReferenceRect" parent="Furnace"]
+offset_left = -68
+offset_top = -27
+offset_right = 68
+offset_bottom = 0
+
+[node name="Bellows" type="Marker2D" parent="Furnace"]
+position = Vector2(-110, -12)
+
+[node name="Footprint" type="ReferenceRect" parent="Furnace/Bellows"]
+offset_left = -25
+offset_top = -18
+offset_right = 25
+offset_bottom = 0
+
+[node name="Furnishings" type="Node2D" parent="."]
+
+[node name="Anvil" type="Marker2D" parent="Furnishings"]
+position = Vector2(580.475, 445.7)
+metadata/furnishing = "anvil"
+
+[node name="Worktable1" type="Marker2D" parent="Furnishings"]
+position = Vector2(800, 450)
+metadata/furnishing = "worktable"
+
+[node name="Worktable2" type="Marker2D" parent="Furnishings"]
+position = Vector2(800, 620)
+metadata/furnishing = "worktable"
+
+[node name="Chest3" type="Marker2D" parent="Furnishings"]
+position = Vector2(910, 520)
+metadata/furnishing = "chest"
+
+[node name="Chest4" type="Marker2D" parent="Furnishings"]
+position = Vector2(910, 620)
+metadata/furnishing = "chest"
+
+[node name="Training_rack5" type="Marker2D" parent="Furnishings"]
+position = Vector2(865, 345)
+metadata/furnishing = "training_rack"
+
+[node name="Barrel6" type="Marker2D" parent="Furnishings"]
+position = Vector2(240, 510)
+metadata/furnishing = "barrel"
+
+[node name="Crate7" type="Marker2D" parent="Furnishings"]
+position = Vector2(245, 640)
+metadata/furnishing = "crate"
+
+[node name="Crate8" type="Marker2D" parent="Furnishings"]
+position = Vector2(310, 640)
+metadata/furnishing = "crate"
+
+[node name="Lamp9" type="Marker2D" parent="Furnishings"]
+position = Vector2(200, 310)
+metadata/furnishing = "lamp"
+
+[node name="Lamp10" type="Marker2D" parent="Furnishings"]
+position = Vector2(940, 310)
+metadata/furnishing = "lamp"
+
+[node name="Bookcase11" type="Marker2D" parent="Furnishings"]
+position = Vector2(690, 335)
+metadata/furnishing = "bookcase"
+
+[node name="Interact" type="Marker2D" parent="Furnishings/Anvil"]
+position = Vector2(0, 38)

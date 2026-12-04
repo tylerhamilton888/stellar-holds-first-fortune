@@ -87,7 +87,7 @@ func panel():
     for b in g.fieldwork.data().beds:
      if b.planted:b.watered=true;b.at=g.state.elapsed-1000
     g.save_game();g.close_panel())
-  g.small_button(g.panel_body,"Save test & return to title",func():g.save_game();g.show_title())
+  g.small_button(g.panel_body,"Save test & return to title",func():g.request_save(g.show_title))
   g.small_button(g.panel_body,"Choose another preset",func():choosing=true;g.refresh_panel())
   return
  else:

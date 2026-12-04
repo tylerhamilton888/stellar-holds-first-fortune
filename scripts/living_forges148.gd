@@ -3,11 +3,7 @@ extends RefCounted
 # Templates affect new buildings only. Saved instance rooms and furniture own their geometry.
 static func contents(w,source:String)->Array:
  var communal=source=="room:communal148"
- var specs=[
-  ["anvil",580.475,445.7],["worktable",800,450],["worktable",800,620],
-  ["chest",910,520],["chest",910,620],["training_rack",865,345],
-  ["barrel",240,510],["crate",245,640],["crate",310,640],
-  ["lamp",200,310],["lamp",940,310],["bookcase",690,335]] if communal else [
+ var specs=preload("res://scripts/communal_forge_layout.gd").data.furnishings if communal else [
   ["hearth",350,365],["anvil",500,405],["worktable",610,500],
   ["chest",700,365],["training_rack",230,560],["barrel",360,450],
   ["crate",230,450],["lamp",200,310],["lamp",760,310]]

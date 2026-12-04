@@ -41,6 +41,17 @@ func run():
  check(HoldFirstVisit99.forge_marker(g).p==forge.p and HoldFirstVisit99.goal(g).contains("Press E"),"Forge guidance points to the usable hearth")
  at(forge.p);await snap("first-quest-hearth");key(KEY_E);check(g.panel_id=="frontier103","The cold hearth opens its restoration panel")
  button("Inspect the cold hearth");check(HoldLedger137.data(s).inspected and HoldFirstVisit99.forge_marker(g).is_empty() and HoldFirstVisit99.goal(g).to_lower().contains("coal"),"Inspection advances guidance to coal and clears the marker");g.close_panel()
+ # Both targets are in reach. Move across their bisector and use the displayed action.
+ for weight in [0.40,0.60]:
+  at(anvil.p.lerp(borin.p,weight))
+  var selected=HoldForge147.target(g,g.surface.nearest())
+  var expected=anvil if weight<0.5 else borin
+  check(selected.get("action","")==expected.action,"Nearest reachable forge fixture wins the overlap")
+  g.update_hud()
+  check(g.footer.text=="E · "+expected.name,"Forge prompt names the selected target")
+  key(KEY_E)
+  check((g.panel_id=="frontier103" and g.get_meta("forge147_station","")=="anvil") if weight<0.5 else (g.talk_id=="borin" and g.panel_id=="conversation"),"E uses the displayed forge target")
+  g.close_panel()
  at(borin.p);key(KEY_E);check(g.talk_id=="borin" and g.panel_id!="","Borin can be spoken to in his workshop");g.close_panel()
  HoldWork132.produced(s,"coal",1,"cut");s.add("coal",8)
  g.surface.enter(HoldFrontier103.lodge(s));settle();at(Vector2(670,425));check(HoldLedger137.contribute(g,"forge","coal",8),"Fuel is contributed at the ledger")

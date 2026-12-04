@@ -5,10 +5,9 @@ extends RefCounted
 const FORGE=preload("res://assets/forge147/cold-forge.png")
 const FORGE_CROP=Rect2(170,115,1194,810)
 const FORGE_SIZE=Vector2(174,118)
-const FORGE_BASE=Rect2(-68,-27,136,27)
-const ANVIL=Vector2(580.475,445.7)
-const BORIN=Vector2(620,410)
-const BORIN_TALK=Vector2(650,455)
+const Layout=preload("res://scripts/communal_forge_layout.gd")
+static var BORIN:Vector2=Layout.data.borin
+static var BORIN_TALK:Vector2=Layout.data.talk
 const COMPONENTS=["shaped_haft","forged_pickhead","tool_fittings"]
 const SMELTING=["iron","copper","iron_slag","copper_slag","scrap_iron","shell_iron"]
 const DECOR=[
@@ -27,10 +26,10 @@ static func occupied(g)->Array:
  for c in g.state.surface.chests.values():
   if c.area==g.surface.area and int(c.get("z",0))==0:solids.append(HoldFurnishings.footprint("chest",Vector2(c.x,c.y)))
  return solids
-static func forge_base(p:Vector2)->Rect2:return Rect2(p+FORGE_BASE.position,FORGE_BASE.size)
+static func forge_base(p:Vector2)->Rect2:return Rect2(p+Layout.data.furnace_base.position,Layout.data.furnace_base.size)
 static func forge_position(g)->Vector2:
  var solids=occupied(g)
- var candidates=[Vector2(345,430)] if HoldBuildingPlans.template(g.surface.area)=="room:communal148" else [Vector2(480,465),Vector2(380,510),Vector2(520,610)]
+ var candidates=[Layout.data.furnace] if HoldBuildingPlans.template(g.surface.area)=="room:communal148" else [Vector2(480,465),Vector2(380,510),Vector2(520,610)]
  for p in candidates:
   var r=forge_base(p).grow(8);var free=true
   for other in solids:
@@ -42,7 +41,7 @@ static func props(g)->Array:
  var props=[];var solids=occupied(g);var forge=forge_position(g)
  if forge!=Vector2.INF:
   props.append({"kind":"forge147_furnace","p":forge});solids.append(forge_base(forge))
-  var bellows=forge+Vector2(-110,-12);var base=Rect2(bellows-Vector2(25,18),Vector2(50,18))
+  var bellows=forge+Layout.data.bellows;var base=bellows_base(bellows)
   if not solids.any(func(r):return r.grow(8).intersects(base)):
    props.append({"kind":"forge148_bellows","p":bellows});solids.append(base)
  var exit=HoldRoomLayout.exit_point(g.surface.area)
@@ -56,27 +55,42 @@ static func props(g)->Array:
   if spec[2]!="":o["forge_stock"]=spec[2]
   props.append(o);solids.append(rect)
  return props
+static func bellows_base(p:Vector2)->Rect2:
+ return Rect2(p+Layout.data.bellows_base.position,Layout.data.bellows_base.size)
 static func obstacles(g)->Array:
  var result=[]
  for o in props(g):
-  var r=forge_base(o.p) if o.kind=="forge147_furnace" else Rect2(o.p-Vector2(25,18),Vector2(50,18)) if o.kind=="forge148_bellows" else HoldFurnishings.footprint(o.furnishing,o.p)
+  var r=forge_base(o.p) if o.kind=="forge147_furnace" else bellows_base(o.p) if o.kind=="forge148_bellows" else HoldFurnishings.footprint(o.furnishing,o.p)
   if r.has_area():result.append(r)
  return result
-static func has_anvil(g)->bool:
+static func anvil_position(g)->Vector2:
  for d in g.state.surface.decor:
-  if d.area==g.surface.area and d.kind=="anvil" and Vector2(d.x,d.y).distance_to(ANVIL)<2:return true
- return false
+  if d.area==g.surface.area and d.kind=="anvil" and int(d.get("z",0))==0:return Vector2(d.x,d.y)
+ return Vector2.INF
+static func has_anvil(g)->bool:return anvil_position(g)!=Vector2.INF
 static func points(g)->Array:
  if not active(g):return []
  var out=[];var p=forge_position(g)
- if p!=Vector2.INF:out.append(g.surface.spot(p.x,p.y+35,"Forge hearth · inspect and smelt","forge147:smelt"))
- if has_anvil(g):
-  out.append(g.surface.spot(ANVIL.x,ANVIL.y+38,"Anvil · tools and equipment","forge147:anvil"))
+ if p!=Vector2.INF:
+  p+=Layout.data.furnace_access
+  out.append(g.surface.spot(p.x,p.y,"Forge hearth · inspect and smelt","forge147:smelt"))
+ var anvil=anvil_position(g)
+ if anvil!=Vector2.INF:
+  anvil+=Layout.data.anvil_access
+  out.append(g.surface.spot(anvil.x,anvil.y,"Anvil · tools and equipment","forge147:anvil"))
   out.append(g.surface.spot(BORIN_TALK.x,BORIN_TALK.y,"Borin · smith","talk:borin"))
  for d in g.state.surface.decor:
   if d.area==g.surface.area and d.kind=="worktable":
    out.append(g.surface.spot(d.x,d.y+35,"Metalwork bench · fittings and parts","forge147:bench"))
  return out
+# Use the same surface selection (distance, doors and obstructions) for a station's E action and its hint.
+static func target(g,nearest:Dictionary)->Dictionary:
+ if not active(g) or nearest.is_empty() or g.surface.placing!="" or g.handworks.busy_hands():return {}
+ var action=str(nearest.action)
+ if not action.begins_with("forge147:") and action!="talk:borin":return {}
+ # Preserve material pickup and equipment work while their context is active.
+ if not g.handworks.prompt().is_empty() or not g.fieldwork.prompt().is_empty():return {}
+ return nearest
 static func near(g)->bool:
  if not active(g):return false
  for point in points(g):
