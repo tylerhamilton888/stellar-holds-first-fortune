@@ -16,7 +16,15 @@ var impact=0.0
 var contact=Vector2.ZERO
 var reason=""
 func _init(surface):surface_ref=weakref(surface);g=surface.g;view=HoldHouseView189.new(self)
+var drawing_building:Dictionary={}
+func begin_draw():
+ if s.area=="claim":drawing_building=data()
+ view.begin_draw()
+func end_draw():
+ view.end_draw()
+ drawing_building={}
 func data()->Dictionary:
+ if not drawing_building.is_empty():return drawing_building
  s.ensure()
  if s.architecture.interior():return s.architecture.construction()
  if g.state.claim_id=="":return {}
@@ -30,7 +38,7 @@ func level()->int:return int(data().get("z",0)) if s.area=="claim" else 0
 func tiles(z:int=-1)->Dictionary:
  var d=data()
  if d.is_empty():return {}
- if z<0:z=level()
+ if z<0:z=int(d.get("z",0)) if s.area=="claim" else 0
  if z==0:return d.tiles
  if not d.levels.has(str(z)):d.levels[str(z)]={}
  return d.levels[str(z)]
@@ -281,8 +289,9 @@ func update(dt:float):
 func points()->Array:
  var list=[]
  if s.area!="claim" and not s.architecture.interior():return list
- for k in tiles():
-  var t=tiles()[k]
+ var map=tiles()
+ for k in map:
+  var t=map[k]
   if t.get("wall","")=="door":list.append({"p":center(coords(k)),"name":("Leave home" if view.inside() else "Enter home") if not view.portal(k).is_empty() else "Close door" if t.get("open",false) else "Open door","action":"house:"+k})
  for k in data().links:
   var z=int(k.get_slice("/",0));var c=coords(k.get_slice("/",1))
@@ -337,11 +346,13 @@ func floor_draw():
  if s.area=="claim":s.architecture.room_blueprints.draw_guides()
  if s.area!="claim" and not s.architecture.interior():return
  for z in range(0 if view.inside() else level()):
-  for k in tiles(z):
-   var t=tiles(z)[k];var p=Vector2(coords(k))*CELL
+  var lower=tiles(z)
+  for k in lower:
+   var t=lower[k];var p=Vector2(coords(k))*CELL
    material(2 if t.get("roof",false) or t.floor=="roof_floor" else 1 if t.floor=="wood_floor" else 0,Rect2(p,Vector2.ONE*CELL),Color(.55,.62,.66,.45))
- for k in tiles():
-  var t=tiles()[k];var p=Vector2(coords(k))*CELL
+ var map=tiles()
+ for k in map:
+  var t=map[k];var p=Vector2(coords(k))*CELL
   if not t.has("floor") or not view.visible_cell(coords(k)):continue
   if s.area=="claim" and not view.inside() and not view.wall_visible(coords(k)):continue
   if t.has("style87") or (s.area=="claim" and t.floor!="roof_floor"):HoldArchitectureStyles.floor_draw(g,Rect2(p,Vector2.ONE*CELL),HoldBlueprintFinishes.style(self,coords(k)).floor)
@@ -369,8 +380,9 @@ func roof_draw():
  if s.area!="claim" or view.inside():return
  var grouped={}
  for group in view.groups():grouped.merge(group.cells)
- for k in tiles():
-  if tiles()[k].get("roof",false) and not grouped.has(k):HoldHouseArt189.roof(self,coords(k),tiles(),46)
+ var map=tiles()
+ for k in map:
+  if map[k].get("roof",false) and not grouped.has(k):HoldHouseArt189.roof(self,coords(k),map,46)
 func preview():
  if not s.placing.begins_with("house:"):return
  var c=cell(g.get_global_mouse_position()+g.camera);var kind=s.placing.trim_prefix("house:");var ok=ready_to_build(c,kind)

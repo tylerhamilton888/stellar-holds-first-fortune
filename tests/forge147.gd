@@ -57,7 +57,9 @@ func run():
  g.surface.enter(HoldFrontier103.lodge(s));settle();at(Vector2(670,425));check(HoldLedger137.contribute(g,"forge","coal",8),"Fuel is contributed at the ledger")
  g.surface.enter(room);settle();at(forge.p);key(KEY_E);button("Relight the communal forge");check(s.opening==2,"The forge is restored through its real project");g.close_panel()
  check(g.opening_scene is HoldQuestScene181,"First firing opens its narrative scene")
- if g.opening_scene is HoldQuestScene181:g.opening_scene.finish()
+ if g.opening_scene is HoldQuestScene181:
+  g.opening_scene.age=1.6
+  await snap("first-firing");g.opening_scene.finish()
  at(forge.p);key(KEY_E);check(g.panel_id=="frontier103" and g.get_meta("forge147_station","")=="smelt","The restored hearth opens smelting");g.close_panel()
  s.add("iron_ore",2);s.add("coal",1);check(HoldFrontier103.transact(g,"craft","iron"),"The restored hearth starts real smelting")
  at(anvil.p);key(KEY_E);check(g.get_meta("forge147_station","")=="anvil","The anvil opens metalwork");g.close_panel()
@@ -70,5 +72,7 @@ func run():
  g.save_game();g.start_game(true);settle();g.surface.enter(room);settle()
  check(chest_id!="" and JSON.parse_string(JSON.stringify(g.state.surface.chests[chest_id]))==JSON.parse_string(JSON.stringify(chest)),"Existing chest position and contents survive save and reload")
  check(HoldForge147.active(g) and g.state.opening==2,"The restored workshop survives reload")
+ at(forge.p);await snap("forge-relit-hearth")
+ g.surface.enter("trail");settle();at(forge_door.p+Vector2(0,70));await snap("forge-relit-exterior")
  print("FORGE147: ",passed," passed / ",failed," failed")
  g.sound.stop_all();g.playing=false;g.queue_free();await process_frame;quit(1 if failed else 0)

@@ -4,6 +4,8 @@ const CartBank = preload("res://scripts/claim_cart_bank.gd")
 const Headworks = preload("res://scripts/pinewood_headworks.gd")
 const SAVE="user://first_fortune_v1.json"
 var save_slot:int=1
+var autosave_thread:Thread
+var autosave_path:String
 # Runtime-only routing; normal slot numbers never represent developer saves.
 var test_session=false
 var region_travel:Dictionary={}
@@ -164,28 +166,50 @@ func ensure_dynasty():
  dynasty.family_name=HoldAppearance.clean_family(str(dynasty.family_name))
  appearance.family_name=dynasty.family_name
  appearance=HoldAppearance.normalized(appearance)
-func save_world(geo:Geology,zone:String,pos:Vector2)->bool:
+func save_world(geo:Geology,zone:String,pos:Vector2,background:bool=false)->bool:
+ # A synchronous save always supersedes an older pending checkpoint.
+ if background and autosave_thread!=null:return poll_autosave()
+ if not background:poll_autosave(true)
  ensure_dynasty()
  HoldOutpost.ensure(self)
  var data={"dev_testing":test_session,"landmark_revision":551,"surface":surface,"hauling":hauling,"deepworks":deepworks,"hold_travel":hold_travel,"outpost":outpost,"region_travel":region_travel,"mountain":geo.mountain,"structures":geo.structures,"world_address":geo.world_address,"version":1,"ladders":ladders,"rescue_debt":rescue_debt,"combat":combat,"tracked_npc":tracked_npc,"npc_population_version":2,"dynasty":dynasty,"opening":opening,"claim_id":claim_id,"camp_stage":camp_stage,"active_site":active_site,"worlds":worlds,"road_trees":road_trees,"forestry":forestry,"appearance":appearance,"npc_appearances":npc_appearances,"inventory":inventory,"money":money,"tech":tech,"queue":queue,"market":market,"steel":steel,"worker":worker,"automaton":automaton,"priority":priority,"ship_stage":ship_stage,"launched":launched,"contract":contract,"bargain":bargain,"hospitality":hospitality,"elapsed":elapsed,"mined":mined,"seed_value":seed_value,"trees":trees,"discovered":discovered,"agents_enabled":agents_enabled,"volume":volume,"music_volume":music_volume,"ambience_volume":ambience_volume,"effects_volume":effects_volume,"footsteps_volume":footsteps_volume,"dialogue_volume":dialogue_volume,"shake":shake,"geo_seed":geo.seed_value,"cells":geo.cells,"damage":geo.damage,"geo_grid":Geology.TILE,"grain_bank":geo.grain_bank,"active_grains":geo.active_grains.keys(),"zone":zone,"x":pos.x,"y":pos.y}
- var f=FileAccess.open(save_path()+".tmp",FileAccess.WRITE)
+ var path=save_path()
+ if background:
+  # The worker owns this copy. Gameplay can immediately mutate the live world.
+  var snapshot=data.duplicate(true)
+  autosave_thread=Thread.new()
+  autosave_path=path
+  if autosave_thread.start(write_snapshot.bind(snapshot,path+".autosave.tmp"))==OK:return true
+  autosave_thread=null
+ return write_snapshot(data,path+".tmp") and promote_snapshot(path,".tmp")
+
+func poll_autosave(wait:bool=false)->bool:
+ if autosave_thread==null or (not wait and autosave_thread.is_alive()):return true
+ var written=autosave_thread.wait_to_finish()
+ autosave_thread=null
+ return written and promote_snapshot(autosave_path,".autosave.tmp")
+
+static func write_snapshot(data:Dictionary,scratch:String)->bool:
+ var f=FileAccess.open(scratch,FileAccess.WRITE)
  if not f:return false
- var payload=JSON.stringify(data).to_utf8_buffer()
+ var payload=JSON.stringify(data,"",false).to_utf8_buffer()
  f.store_buffer(payload)
  f.flush()
  var complete=f.get_error()==OK and f.get_length()==payload.size()
  f.close()
- if not complete:return false
- var path=save_path()
+ return complete
+
+static func promote_snapshot(path:String,suffix:String)->bool:
  if not recover_slot(path):return false
  var previous=path+".previous"
  if FileAccess.file_exists(path) and DirAccess.rename_absolute(path,previous)!=OK:return false
- if DirAccess.rename_absolute(path+".tmp",path)!=OK:
+ if DirAccess.rename_absolute(path+suffix,path)!=OK:
   recover_slot(path)
   return false
  if FileAccess.file_exists(previous):DirAccess.remove_absolute(previous)
  return true
 func load_world(geo:Geology)->Dictionary:
+ poll_autosave(true)
  resident_visits.clear()
  if not recover_slot(save_path()) or not FileAccess.file_exists(save_path()):return {}
  var f=FileAccess.open(save_path(),FileAccess.READ)

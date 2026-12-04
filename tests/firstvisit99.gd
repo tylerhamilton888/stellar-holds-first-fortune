@@ -58,7 +58,22 @@ func run():
  check(HoldFirstVisit99.active(g.state) and g.state.opening==2,"A separate normal fortune cannot overwrite first-visit progress")
  # A directory at the scratch-file path simulates an unwritable save without touching the slot.
  var slot=g.state.save_path()
+ var amount=g.state.money;var checkpoint_coal=g.state.count("coal")
+ var other_slot=HoldState.slot_path(3);var other_hash=FileAccess.get_sha256(other_slot) if FileAccess.file_exists(other_slot) else ""
+ check(g.autosave_game(),"Queue a periodic checkpoint")
+ g.state.money+=11;g.state.add("coal",2);g.state.save_slot=3
+ check(g.state.poll_autosave(true),"Pending checkpoint completes after changing the active slot")
+ var snapshot=JSON.parse_string(FileAccess.get_file_as_string(slot))
+ check(int(snapshot.money)==amount and int(snapshot.inventory.get("coal",0))==checkpoint_coal,"Periodic save owns an isolated inventory snapshot")
+ check((FileAccess.get_sha256(other_slot) if FileAccess.file_exists(other_slot) else "")==other_hash,"The pending write stays in its original slot")
+ g.state.save_slot=2
+ check(g.autosave_game(),"Queue another periodic save")
+ g.state.money+=7
+ check(g.save_game() and int(JSON.parse_string(FileAccess.get_file_as_string(slot)).money)==amount+18,"A newer manual save wins over a pending checkpoint")
  var original=FileAccess.get_sha256(slot)
+ check(DirAccess.make_dir_absolute(slot+".autosave.tmp")==OK,"Block only the periodic staging file")
+ check(g.autosave_game() and not g.state.poll_autosave(true) and FileAccess.get_sha256(slot)==original,"A failed background write preserves the last good fortune")
+ check(DirAccess.remove_absolute(slot+".autosave.tmp")==OK,"Restore background save access")
  check(DirAccess.rename_absolute(slot,slot+".previous")==OK,"Simulate interruption between the two file moves")
  check(HoldState.slot_summary(g.state.save_slot).get("valid",false) and FileAccess.get_sha256(slot)==original,"Slot picker recovers the prior fortune byte for byte")
  check(DirAccess.make_dir_absolute(slot+".tmp")==OK,"Block only this isolated slot's temporary write")

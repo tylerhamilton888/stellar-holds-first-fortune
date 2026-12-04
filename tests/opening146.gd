@@ -40,7 +40,7 @@ func run():
  g.open_panel("great_claim102")
  check(has_label("where Stonebridge records work") and not has_label("The North Crossing"),"The ledger begins with a short explanation")
  await snap("03-ledger-introduction");button("Browse the projects")
- check(has_label("The Cold Forge") and not has_label("The North Crossing"),"The first project is introduced before later work")
+ check(has_label("A hearth gone cold") and not has_label("The North Crossing"),"The first project is introduced before later work")
  button("+ Other town projects");check(has_label("The North Crossing"),"The full ledger remains available on request")
  g.close_panel();at(Vector2(480,500));g.open_panel("frontier103")
  check(has_label("Ivar’s shift book") and not has_label("Winter Stores"),"The first shift book introduces the worksite")

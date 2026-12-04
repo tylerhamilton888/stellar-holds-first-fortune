@@ -6,7 +6,7 @@ const PROJECTS={
  "north_bridge":{"title":"The North Crossing","deeds":"Stone · Road · Kin · Oath","cost":{"dressed_stone":12,"wood":24,"iron":4},"reward":"Permanent northern river crossing · 100 marks before the contest closes","hint":"After the rescue and Winter Stores, inspect the west abutment north of the old bridge. Supply the structure and three specialist bridge shifts, then fit the span and gather the crew."},
  "storehouse":{"title":"Winter Stores · the building","deeds":"Stone · Flame · Road","cost":{"stone":30,"wood":24,"iron":2},"reward":"Permanent community storehouse · 70 marks","hint":"Inspect the eastern site south of the bridge. Supply the shell here with gathered, crafted or purchased materials, then return to raise it."},
  "winter":{"title":"Winter Stores · the provisions","deeds":"Harvest · Hearth · Kin","cost":{"food":12},"reward":"Stocked storehouse and community trading counter","hint":"After raising the storehouse, contribute twelve provisions. Gather, make or buy the provisions, then return to the site to open the stores."},
- "forge":{"title":"The Cold Forge","deeds":"Stone · Flame","cost":{"coal":8},"reward":"Relight the communal forge · 65 crowns · smelting and crafting","hint":"Inspect the hearth at the communal forge. Gather or buy eight coal, contribute it here, then return to the forge to relight it."},
+ "forge":{"title":"A hearth gone cold","deeds":"Stone · Flame","cost":{"coal":8},"reward":"Relight the communal forge · 65 crowns · smelting and crafting","hint":"Inspect the hearth at the communal forge. Gather or buy eight coal, contribute it here, then return to the forge to relight it."},
  "watch":{"title":"Lights for the night watch","deeds":"Flame · Shield","cost":{"wood":6,"iron":2},"reward":"Two permanent road lamps · 40 marks","hint":"Supply finished timber and iron. The watch will light the bridge approaches."},
  "rest":{"title":"A table for the work crews","deeds":"Hearth · Kin","cost":{"wood":8,"stone":4},"reward":"A roadside table and seats · 45 marks","hint":"Supply processed timber and stone for a place to share supper."},
  "stores":{"title":"Dry stores for winter","deeds":"Harvest · Road","cost":{"wood":10,"stone":6},"reward":"Covered barrels and crates · 55 marks","hint":"Keep the town's provisions off the wet ground."}}
@@ -89,17 +89,21 @@ static func forge_lead(s)->Dictionary:
  var need=int(remaining(s,"forge").get("coal",0))
  if need>0:
   if s.count("coal")<need:return {"title":"Fuel for the first firing","art":"coal","hint":"The Ledger still needs %d coal; you carry %d. Process coal at the borrowed stonebreaker in Old Workings or buy it at the town stores. You can deliver what you have now and bring the rest later." % [need,s.count("coal")],"goal":"Coal for the forge · %d still needed, %d in your pack · J" % [need,s.count("coal")]}
-  return {"title":"An entry in the Ledger","art":"coal","hint":"You have the remaining %d coal. Take it to the Ledger Shrine south of the main street, off the Pinewood path. Press E and contribute to The Cold Forge. M lets you review the page, but supplies must be delivered at the book or indoor records desk." % need,"goal":"Bring %d coal to the Ledger Shrine off the Pinewood path · J" % need}
+  return {"title":"An entry in the Ledger","art":"coal","hint":"You have the remaining %d coal. Follow the Pinewood path south from the main street. At the fork, go west to the Ledger court and press E at the book. M lets you review the page, but supplies must be delivered at the book or indoor records desk." % need,"goal":"Deliver %d coal at the Ledger · west fork south of the main street" % need}
  return {"title":"The first firing","art":"coal","hint":"The coal is recorded and the hearth is ready. Return to the communal forge and relight it. Borin will pay 65 crowns, and the forge will open for smelting and crafting.","goal":"Return to the communal forge · relight the hearth · J"}
+static func coal_summary(s)->String:
+ var delivered=paid(s,"forge","coal")
+ return "Coal · %d in pack · %d/%d delivered · %d still to deliver" % [s.count("coal"),delivered,PROJECTS.forge.cost.coal,remaining(s,"forge").get("coal",0)]
 static func forge_panel(g):
  if not active(g.state) or complete(g.state,"forge"):return
  var lead=forge_lead(g.state)
- HoldMenuView.illustrated_text(g.panel_body,"coal","The Cold Forge","Borin brushes the ash from the hearth. 'Sound stonework. It only wants a good fire in it.'" if not data(g.state).inspected else "Borin has set the bellows in order. The hearth is ready for its first fire.")
- g.label(g.panel_body,lead.title,18,Color("edc98a"));g.label(g.panel_body,lead.hint if data(g.state).inspected else "Examine the firebox to see what Borin needs.",16)
+ HoldMenuView.illustrated_text(g.panel_body,"coal","A hearth gone cold","Borin brushes the ash from the hearth. 'Sound stonework. It only wants a good fire in it.'" if not data(g.state).inspected else "Borin has set the bellows in order.")
+ if data(g.state).inspected:g.label(g.panel_body,lead.title,18,Color("edc98a"))
+ g.label(g.panel_body,lead.hint if data(g.state).inspected else "Examine the firebox to see what Borin needs.",16)
  var b=g.button(g.panel_body,"Inspect the cold hearth",func():inspect(g);g.refresh_panel());b.disabled=data(g.state).inspected or not HoldFrontier103.near(g,"forge")
  if not g.state.surface.get("quest_scene181",{}).get("seen",{}).get("borin",false):
   var meet=g.button(g.panel_body,"Meet Borin · a word at the anvil",func():HoldQuestScene181.play(g,"borin"));meet.disabled=not HoldFrontier103.near(g,"forge")
- g.label(g.panel_body,"Coal delivered: %d / 8 · Gathered or purchased fuel is welcome." % paid(g.state,"forge","coal"),15)
+ g.label(g.panel_body,coal_summary(g.state),15)
  g.label(g.panel_body,"First firing: 65 crowns · opens smelting and crafting. Partial deliveries are kept.",14,Color("a7dfcb"))
  b=g.button(g.panel_body,"Relight the communal forge",func():
   if finish(g,"forge"):HoldQuestScene181.play(g,"forge")
@@ -115,8 +119,7 @@ static func panel(g):
  var at_desk=HoldGreatClaim102.near(g)
  g.label(g.panel_body,"Deliver supplies from your pack here." if at_desk else "Reading from afar · Deliver supplies at the town Ledger or the bunkhouse records desk.",16)
  var first_project=not complete(s,"forge")
- if first_project:g.label(g.panel_body,forge_lead(s).hint,16)
- else:
+ if not first_project:
   g.label(g.panel_body,DEEDS,13)
   HoldCampaign138.summary(g)
  var home=HoldMenuView.disclosure(g,g.panel_body,"Personal ambition · A place of your own","ledger137_home")
@@ -137,10 +140,12 @@ static func panel(g):
   var box=HoldMenuView.section(parent,p.title+" · "+status)
   g.label(box,p.deeds+" — "+p.reward,14,Color("a7dfcb"))
   if done:continue
-  g.label(box,p.hint,15)
+  g.label(box,forge_lead(s).hint if id=="forge" else p.hint,15)
   for item in p.cost:
    var row=g.row(box);HoldItemArt.icon(row,item)
-   g.label(row,"%s · %d / %d" % [HoldData.ITEMS[item].name,paid(s,id,item),p.cost[item]],15)
+   if id=="forge":
+    g.label(row,coal_summary(s),15)
+   else:g.label(row,"%s · %d / %d" % [HoldData.ITEMS[item].name,paid(s,id,item),p.cost[item]],15)
    var amount=mini(s.count(item),int(remaining(s,id).get(item,0)))
    var outstanding=int(remaining(s,id).get(item,0))
    var caption="Contribute %d" % amount
@@ -155,7 +160,7 @@ static func panel(g):
    g.button(box,"Review restoration stages",func():g.open_panel("campaign138"))
   elif id!="forge":
    var b=g.button(box,"Complete project",func():finish(g,id);g.refresh_panel());b.disabled=not ready(s,id) or not HoldGreatClaim102.near(g)
-  else:g.label(box,"First firing takes place at the communal forge after inspection and delivery.",14)
+
  g.button(g.panel_body,"Optional collections · miner, smith & hearthkeeper",func():g.open_panel("collections141"))
  g.button(g.panel_body,"Work lessons and contest trade seals",func():HoldWorkView132.open(g,"contribute"))
  var recognition=HoldMenuView.disclosure(g,g.panel_body,"Contest recognition and story","ledger137_recognition")

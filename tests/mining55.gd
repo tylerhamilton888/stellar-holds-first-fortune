@@ -116,5 +116,13 @@ func run():
  walk_landing(true);settle()
  check(w.depth()==0,"Walking north returns through the exact passage")
  check(h.closest(h.data().loose,20).get("source","")=="landing","Passage priority leaves the uncollected load safely on its original level")
+ # Loosen a coal seam from the west. Flakes leave the exposed face and the caption
+ # describes the real chunk on the ground before any pickup or processing.
+ var seam=Vector2i(12,8);w.set_cell(seam,5);w.layer().damage.erase(Deepworks.key(seam))
+ g.player=Deepworks.center(seam+Vector2i.LEFT);g.deep.sparks.clear();cut(seam)
+ var coal=h.data().loose.back()
+ check(HoldHandworks.raw_item(coal)=="coal" and not g.deep.sparks.is_empty() and g.deep.sparks.all(func(chip):return chip.kind==5 and chip.v.x<0),"Coal flakes travel back from the exposed face")
+ check(g.deep.messages.back().text=="%d %s · E to lift" % [coal.units,HoldData.ITEMS.coal.name],"The break caption names the loose coal and the pickup control")
+ await snap("coal-face-release")
  print("MINING55: ",passed," passed / ",failed," failed")
  g.sound.stop_all();g.queue_free();await process_frame;quit(1 if failed else 0)

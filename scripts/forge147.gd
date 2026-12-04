@@ -73,7 +73,9 @@ static func points(g)->Array:
  var out=[];var p=forge_position(g)
  if p!=Vector2.INF:
   p+=Layout.data.furnace_access
-  out.append(g.surface.spot(p.x,p.y,"Forge hearth · inspect and smelt","forge147:smelt"))
+  var name="Smelt ore" if g.state.opening>=2 else "Inspect the cold hearth"
+  if g.state.opening<2 and HoldLedger137.data(g.state).inspected:name="Relight the hearth" if HoldLedger137.ready(g.state,"forge") else "Review the forge’s coal"
+  out.append(g.surface.spot(p.x,p.y,name,"forge147:smelt"))
  var anvil=anvil_position(g)
  if anvil!=Vector2.INF:
   anvil+=Layout.data.anvil_access
@@ -98,12 +100,17 @@ static func near(g)->bool:
  return false
 static func talking(g)->bool:
  return active(g) and has_anvil(g) and g.player.distance_to(BORIN_TALK)<90 and g.surface.clear_interaction(g.player,BORIN_TALK)
+static func first_firing(g)->bool:
+ return g.opening_scene is HoldQuestScene181 and g.opening_scene.mode=="forge"
 static func draw_furnace(g,p:Vector2):
  var rect=Rect2(p-Vector2(FORGE_SIZE.x/2,FORGE_SIZE.y),FORGE_SIZE)
  g.draw_texture_rect_region(FORGE,rect,FORGE_CROP)
  if g.state.opening<2:return
  # The painted coal bed catches a soft, shifting heat instead of flat flames.
- var pulse=.8+.2*sin(g.clock*3.1)
+ var heat_level=1.0
+ if first_firing(g) and g.opening_scene.step==0:
+  heat_level=lerpf(.06,1.0,smoothstep(.1,1.5,g.opening_scene.age))
+ var pulse=(.8+.2*sin(g.clock*3.1))*heat_level
  for i in 3:
   var center=p+Vector2(-30+i*30,-73)
   for layer in 4:
@@ -111,7 +118,7 @@ static func draw_furnace(g,p:Vector2):
  # Small ember seams stay inside the painted coal bed; cold saves draw none.
  for i in 17:
   var ember=p+Vector2(-49+fposmod(i*19.7,98),-78+fposmod(i*7.3,12))
-  var heat=.65+.25*sin(g.clock*2.8+i*1.7)
+  var heat=(.65+.25*sin(g.clock*2.8+i*1.7))*heat_level
   g.draw_circle(ember,1.4,Color(.85,.19,.025,heat))
   g.draw_circle(ember+Vector2(0,-.3),.65,Color(1,.63,.13,heat))
 static func display_position(g)->Vector2:

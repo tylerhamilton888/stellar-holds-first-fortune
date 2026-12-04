@@ -2,7 +2,7 @@
 
 Use Godot 4.4.1 with a visible window. In PowerShell set `$env:STELLAR_MEASURE_FRAMES="1"` and `$env:STELLAR_FREIGHT_SEED="162"`, then run the normal captured `tools/check.py --godot <editor> --case freight162 --output <new-directory>` command. The runner isolates each fortune. Keep the game in focus. Clear both variables after the run.
 
-The optional measurement runs after the freight assertions. It walks across the two-floor test holding with an active freight order, then through Stonebridge. Each location gets 20 warm-up frames and 120 timed frame intervals. `freight162/frame-times.json` records median, p95, p99 and worst frame intervals, plus a separate duration for one call to the same writer used by autosave. Compare runs on the same machine, resolution and display settings. A single sample is descriptive.
+The optional measurement runs after the freight assertions. It walks across the two-floor test holding with an active freight order, then through Stonebridge. Each location gets 20 warm-up frames and 120 timed frame intervals. `freight162/frame-times.json` records median, p95, p99 and worst frame intervals, plus the manual save duration, the time spent queuing a periodic save on the main thread and elapsed time until the periodic save is committed. Compare runs on the same machine, resolution and display settings. A single sample is descriptive.
 
 # Freight failure replay
 

@@ -266,8 +266,11 @@ func stair_hint(p:Dictionary)->String:
  var heading="Walk north up" if stair_ascends(p) else "Walk south down"
  return heading+" the stairs · "+str(p.name).get_slice(" · ",1) if " · " in str(p.name) else heading+" the stairs"
 func nearest()->Dictionary:
+ return nearest_from(points())
+func nearest_from(candidates:Array)->Dictionary:
  var found={};var distance=78.0
- for p in points():
+ var solids:Variant=null
+ for p in candidates:
   var d=g.player.distance_to(p.p)
   if p.action in ["rest","house_rest"] and (d>46 or absf(g.player.y-p.p.y)>25):continue
   if p.action=="letter" and (d>48 or g.player.y<p.p.y-8):continue
@@ -281,11 +284,13 @@ func nearest()->Dictionary:
    continue
   if p.action=="leave" and absf(g.player.x-p.p.x)>34:continue
   if d>=distance:continue
-  if not clear_interaction(g.player,p.p):continue
+  if solids==null:solids=obstacles()
+  if not clear_with_obstacles(g.player,p.p,solids):continue
   if d<distance:distance=d;found=p
  return found
 func clear_interaction(a:Vector2,b:Vector2)->bool:
- var solids=obstacles()
+ return clear_with_obstacles(a,b,obstacles())
+func clear_with_obstacles(a:Vector2,b:Vector2,solids:Array)->bool:
  for i in range(1,10):
   var p=a.lerp(b,i/10.0)
   for r in solids:
@@ -627,7 +632,9 @@ func place(p:Vector2)->bool:
   g.state.surface.chests[id]={"area":area,"z":house.level(),"x":p.x,"y":p.y,"items":{}}
  else:g.state.surface.decor.append({"area":area,"z":house.level(),"x":p.x,"y":p.y,"kind":placing})
  if area=="room:home" or HoldFrontier103.private_room(g):g.state.surface.facts.quarters_build=true;HoldFirstVisit99.furnished(g,placing)
- g.state.surface.facts.build=true;placing="";g.sound.effect("build");g.save_game();return true
+ var title=HoldFurnishings.ITEMS[placing].title
+ g.state.surface.facts.build=true;placing="";g.sound.effect("build")
+ g.notify("%s placed." % title);g.save_game();return true
 func transfer(item:String,n:int,deposit:bool,save:bool=true)->int:
  var c=g.state.surface.chests.get(selected_chest,{})
  if c.is_empty() or not house.local(c) or g.player.distance_to(Vector2(c.x,c.y))>85:return 0
@@ -772,8 +779,13 @@ func hud():
   if g.notice_time>0:g.footer.text=g.notice
   if g.handworks.busy_hands() and g.notice_time<=0:g.footer.text=g.handworks.prompt()
 func draw():
+ house.begin_draw()
+ draw_world()
+ house.end_draw()
+func draw_world():
  var cam=g.camera.round();g.draw_set_transform(-cam)
- var near=nearest()
+ var interaction_points=points()
+ var near=nearest_from(interaction_points)
  if area in ["hearthward","crownward","forgeward"]:
   HoldWardDesign.backdrop(g,area)
   world.draw_neighbors()
@@ -798,16 +810,25 @@ func draw():
   g.draw_set_transform( - cam)
   objects.append_array(world.exterior_objects())
  if area=="claim" or architecture.interior():
-  for k in house.tiles():
-   if house.tiles()[k].get("wall","")!="" and house.view.wall_visible(house.coords(k)):objects.append({"p":house.center(house.coords(k))+Vector2(0,20),"kind":"wall","c":house.coords(k)})
+  var map=house.tiles()
+  for k in map:
+   if map[k].get("wall","")!="" and house.view.wall_visible(house.coords(k)):objects.append({"p":house.center(house.coords(k))+Vector2(0,20),"kind":"wall","c":house.coords(k)})
  for c in g.state.surface.chests.values():
   if house.local(c):objects.append({"p":Vector2(c.x,c.y),"kind":"chest_open" if g.panel_id=="storage" and c==g.state.surface.chests.get(selected_chest,{}) else "chest"})
  for d in g.state.surface.decor:
   if house.local(d):
    objects.append({"p":Vector2(d.x,d.y),"kind":d.kind,"sort_y":float(d.y)+float(HoldFurnishings.ITEMS.get(d.kind,{}).get("sort_offset",0))})
  if HoldForge147.active(g):
-  objects.append_array(HoldForge147.props(g))
-  if HoldForge147.has_anvil(g):objects.append({"p":HoldForge147.BORIN,"kind":"npc","id":"borin"})
+  var fixtures=HoldForge147.props(g)
+  objects.append_array(fixtures)
+  var smith={"p":HoldForge147.BORIN,"kind":"npc","id":"borin"}
+  if HoldForge147.first_firing(g):
+   for fixture in fixtures:
+    if fixture.kind=="forge148_bellows":
+     smith.p=fixture.p+HoldForge147.Layout.data.bellows_smith
+     smith.at_bellows=true
+     break
+  if smith.has("at_bellows") or HoldForge147.has_anvil(g):objects.append(smith)
  if room() and not area.begins_with("home:") and area!="room:training":
   if area==HoldFrontier103.lodge(g.state):objects.append_array(HoldWorkerLodge100.people(g))
   var host=HoldInteriors.ROOMS.get(g.room_id,{}).get("host","")
@@ -892,6 +913,9 @@ func draw():
   elif o.kind=="player":actor(o.p,g.state.appearance,g.walking_pose,g.face,g.gait_clock)
   elif o.kind=="npc":
    if o.id=="eirik":HoldRoyalStage.draw_actor(g,HoldRoyalStage.current(g))
+   elif o.get("at_bellows",false):
+    var lean=Vector2(1,1.5)*(1+sin(g.clock*TAU/1.6))
+    HoldDrawnAnimation.paint(g,o.p-cam+lean,g.state.npc("borin"),Vector2.RIGHT,false,g.clock,g.character_scale(),-cam)
    elif o.id=="borin" and (g.room_id=="forge" or HoldForge147.active(g)):
     A.draw_offset=-cam;HoldNpcActivity.smith(g,o.p,g.clock,g.state.opening>=2,false);A.draw_offset=Vector2.ZERO
    elif g.room_id=="tavern":
@@ -920,7 +944,7 @@ func draw():
  if g.opening_scene is HoldQuestScene181 or g.opening_scene is HoldArrivalEscort or g.opening_scene is HoldClaimScene127 or g.opening_scene is HoldFriendScene130 or (g.opening_scene is HoldOpeningScene and g.opening_scene.mode=="frontier_arrival"):
   g.draw_set_transform(Vector2.ZERO);A.draw_offset=Vector2.ZERO;return
  if area not in ["hearthward","crownward","forgeward"] and not room():
-  for point in points():
+  for point in interaction_points:
    if roads.is_link(point.action) or point.action.begins_with("road_folk:") or point.action in ["road_order","great_claim102"]:continue
    if point.action.begins_with("chest:") or point.action.begins_with("talk:") or point.action.begins_with("house:") or point.action in ["house_rest","house_up","house_down"]:continue
    signpost(point.p,point.name)
