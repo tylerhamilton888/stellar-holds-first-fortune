@@ -471,6 +471,29 @@ func rock_face(c:Vector2i,k:int,base:Color,damage:float):
   for j in stage:
    var q=p+Vector2(5+j*12,36+(j%2)*2)
    g.draw_colored_polygon(PackedVector2Array([q,q+Vector2(3,-4),q+Vector2(6,0),q+Vector2(2,3)]),base.lightened(.18))
+func shadow_oval(center:Vector2, radii:Vector2, opacity:float, offset:Vector2):
+ g.draw_set_transform(offset+center,0,Vector2(1,radii.y/radii.x))
+ g.draw_circle(Vector2.ZERO,radii.x,Color(.08,.07,.065,opacity),true,-1,true)
+ g.draw_set_transform(offset)
+
+func draw_contact_shadow(actor:Dictionary, offset:Vector2):
+ var p:Vector2=actor.p
+ if actor.get("kind","")=="handwork":
+  if actor.has("raw"):
+   # Two overlapping contact patches follow the irregular base of the painted load.
+   shadow_oval(p+Vector2(-3,-2),Vector2(14,4),.19,offset)
+   shadow_oval(p+Vector2(7,-1),Vector2(8,2.5),.14,offset)
+  elif actor.has("facility"):
+   var f:Dictionary=actor.facility
+   if g.handworks.vehicle(f) and f.hitched:return
+   var half_span=42.0 if f.kind=="wagon" else 34.0 if f.kind in ["breaker","saw","cart"] else 30.0
+   shadow_oval(p+Vector2(1,-3),Vector2(half_span+6,6),.15,offset)
+   for side in [-1,1]:
+    shadow_oval(p+Vector2(side*half_span,-1),Vector2(6,2.5),.36,offset)
+  return
+ var soles=Vector2(0,11) if actor.has("player") or actor.has("agent") or actor.get("kind","")=="workplace98" else Vector2.ZERO
+ shadow_oval(p+soles,Vector2(16,4.5),.24,offset)
+
 func draw():
  ensure();g.backdrop.visible=false
  g.draw_set_transform(Vector2.ZERO);g.draw_rect(Rect2(0,0,960,540),Color("101b24"))
@@ -663,7 +686,7 @@ func draw():
    g.handworks.raw_sprite(actor.raw,foot,size)
    continue
   var elevation=0.0
-  if not actor.has("work_piece") and not actor.has("work_seam"):g.draw_circle(p+Vector2(0,3+elevation),17,Color(0,0,0,.23))
+  draw_contact_shadow(actor,offset)
   if actor.get("kind","")=="firstshift":HoldFirstShift.draw(g,actor,offset)
   elif actor.get("kind","")=="workplace98":HoldWorkplace98.draw_person(g,actor,offset)
   elif actor.get("kind","")=="rescue_crew":HoldAncestralClaim.draw(g,actor,offset)

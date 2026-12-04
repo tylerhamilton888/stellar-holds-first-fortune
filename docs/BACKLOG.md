@@ -1,5 +1,7 @@
 # Stonebridge playtest
 
+- Watch the first firing with the caption covered. Ask the player when Borin presses the handle and when his hands feel the heat. At the Pinewood fork, ask which route the loaded carts use.
+
 Use the [latest published Windows build](https://github.com/tylerhamilton888/stellar-holds-first-fortune/releases/latest) for these sessions.
 
 - Give a first-time player an uninterrupted stretch from New Game through a first entry in the Ledger. Watch whether they find the south door, recognize the forge on the main street and inspect the hearth unaided. Ask what relighting it will do for their standing against Skarrin.

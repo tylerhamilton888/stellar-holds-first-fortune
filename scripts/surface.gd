@@ -798,6 +798,10 @@ func draw_world():
  house.floor_draw()
  if not house.view.inside():HoldClaim127.draw(g)
  var objects=[]
+ if area=="trail":
+  objects.append({"kind":"bridge_rail","p":HoldWorldZones.BRIDGE_FRONT})
+  if HoldRestoration139.complete(g.state):
+   objects.append({"kind":"bridge_rail","p":HoldWorldZones.BRIDGE_FRONT-Vector2(0,200)})
  if HoldWorldZones.ward(area):
   objects.append_array(world.buildings());objects.append_array(world.people());objects.append_array(world.landmarks())
   objects.append_array(world.neighbor_stair_people())
@@ -826,7 +830,7 @@ func draw_world():
    for fixture in fixtures:
     if fixture.kind=="forge148_bellows":
      smith.p=fixture.p+HoldForge147.Layout.data.bellows_smith
-     smith.at_bellows=true
+     smith.at_bellows=fixture.p
      break
   if smith.has("at_bellows") or HoldForge147.has_anvil(g):objects.append(smith)
  if room() and not area.begins_with("home:") and area!="room:training":
@@ -879,6 +883,7 @@ func draw_world():
  for o in objects:
   g.draw_set_transform(-cam)
   if o.kind == "headworks": Headworks.paint(g, o)
+  elif o.kind=="bridge_rail":world.draw_bridge_rail(o.p)
   elif o.kind == "building": world.draw_building(o)
   elif o.kind=="mine_entrance":HoldMineEntrance.draw(g,o.p)
   elif o.kind=="landmark":world.draw_landmark(o)
@@ -913,9 +918,8 @@ func draw_world():
   elif o.kind=="player":actor(o.p,g.state.appearance,g.walking_pose,g.face,g.gait_clock)
   elif o.kind=="npc":
    if o.id=="eirik":HoldRoyalStage.draw_actor(g,HoldRoyalStage.current(g))
-   elif o.get("at_bellows",false):
-    var lean=Vector2(1,1.5)*(1+sin(g.clock*TAU/1.6))
-    HoldDrawnAnimation.paint(g,o.p-cam+lean,g.state.npc("borin"),Vector2.RIGHT,false,g.clock,g.character_scale(),-cam)
+   elif o.has("at_bellows"):
+    HoldLivingForges148.draw_bellows_smith(g,o.at_bellows)
    elif o.id=="borin" and (g.room_id=="forge" or HoldForge147.active(g)):
     A.draw_offset=-cam;HoldNpcActivity.smith(g,o.p,g.clock,g.state.opening>=2,false);A.draw_offset=Vector2.ZERO
    elif g.room_id=="tavern":
@@ -1061,7 +1065,7 @@ func draw_outdoors():
  if not authored_paths.is_empty(): paths = authored_paths
  if area in ["claim", "trail"]: paths = HoldMineEntrance.connect_approach(paths, HoldMineEntrance.position(area))
  var pinewood = g.state.forestry.get("pinewood_plan", {})
- if area == "pinewood" and not pinewood.is_empty() and not ground_cache.has(area): ground_cache[area] = HoldRoads.Pinewood.road_texture(pinewood)
+ if area == "pinewood" and not ground_cache.has(area): ground_cache[area] = HoldRoads.Pinewood.road_texture(pinewood,paths,g.state.seed_value)
  if not ground_cache.has(area):
   var img=Image.create(940,540,false,Image.FORMAT_RGBA8)
   var noise=FastNoiseLite.new();noise.seed=g.state.seed_value;noise.frequency=.023

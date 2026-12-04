@@ -18,6 +18,7 @@ static func read_layout() -> Dictionary:
   "furnace_base": room.get_node("Furnace/Footprint").get_rect(),
   "bellows": room.get_node("Furnace/Bellows").position,
   "bellows_smith": room.get_node("Furnace/Bellows/Smith").position,
+  "bellows_grip": room.get_node("Furnace/Bellows/Grip").position,
   "bellows_base": room.get_node("Furnace/Bellows/Footprint").get_rect(),
  }
  room.free()

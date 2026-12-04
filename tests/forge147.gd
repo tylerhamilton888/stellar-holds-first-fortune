@@ -58,7 +58,11 @@ func run():
  g.surface.enter(room);settle();at(forge.p);key(KEY_E);button("Relight the communal forge");check(s.opening==2,"The forge is restored through its real project");g.close_panel()
  check(g.opening_scene is HoldQuestScene181,"First firing opens its narrative scene")
  if g.opening_scene is HoldQuestScene181:
-  g.opening_scene.age=1.6
+  g.opening_scene.set_process(false)
+  for beat in [[.12,0,"reach"],[.64,1,"press"],[1.18,2,"release"],[3.36,3,"warm"]]:
+   g.opening_scene.age=beat[0]
+   check(HoldLivingForges148.bellows_pose(g)==beat[1],"First firing pose: "+beat[2])
+   await snap("first-firing-"+beat[2])
   await snap("first-firing");g.opening_scene.finish()
  at(forge.p);key(KEY_E);check(g.panel_id=="frontier103" and g.get_meta("forge147_station","")=="smelt","The restored hearth opens smelting");g.close_panel()
  s.add("iron_ore",2);s.add("coal",1);check(HoldFrontier103.transact(g,"craft","iron"),"The restored hearth starts real smelting")

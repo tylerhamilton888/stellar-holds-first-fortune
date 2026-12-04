@@ -24,7 +24,10 @@ offset_bottom = 0
 position = Vector2(-110, -12)
 
 [node name="Smith" type="Marker2D" parent="Furnace/Bellows"]
-position = Vector2(-32, 11)
+position = Vector2(-38, 9)
+
+[node name="Grip" type="Marker2D" parent="Furnace/Bellows"]
+position = Vector2(-25, -22)
 
 [node name="Footprint" type="ReferenceRect" parent="Furnace/Bellows"]
 offset_left = -25

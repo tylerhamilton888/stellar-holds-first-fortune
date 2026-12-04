@@ -59,11 +59,40 @@ static func stock(g,p:Vector2,kind:String):
   if g.state.tech.has("automation"):
    HoldItemArt.draw(g,Rect2(p+Vector2(30,-36),Vector2(18,18)),HoldItemArt.item_index("copper"))
 
+const BELLOWS_POSES = preload("res://assets/stonebridge_assembly/borin-bellows.png")
+const STROKE_SECONDS = 1.6
+# Painted palm centers relative to the raised grip. Boots share an atlas pivot.
+const GRIP_TRAVEL = [Vector2.ZERO, Vector2(-5, 13), Vector2(-4, 6)]
+
+static func bellows_pose(g) -> int:
+ if not HoldForge147.first_firing(g):return 0
+ if g.opening_scene.step > 0 or g.opening_scene.age >= 2 * STROKE_SECONDS:return 3
+ var phase = fposmod(g.opening_scene.age, STROKE_SECONDS)
+ if phase < .4:return 0
+ if phase < .96:return 1
+ return 2
+
+static func bellows_grip(p:Vector2, pose:int) -> Vector2:
+ return p + HoldForge147.Layout.data.bellows_grip + GRIP_TRAVEL[pose if pose < 3 else 2]
+
+static func draw_bellows_smith(g, station:Vector2):
+ var pose = bellows_pose(g)
+ var foot:Vector2 = station + HoldForge147.Layout.data.bellows_smith
+ var size = Vector2(156,164)
+ var scale_factor = .376
+ var region = Rect2(Vector2(size.x * pose, 0), size)
+ var rect = Rect2(foot - Vector2(64,155)*scale_factor, size*scale_factor)
+ g.draw_texture_rect_region(BELLOWS_POSES, rect, region)
+ if pose == 3:
+  var palms = foot + Vector2(16,-35)
+  g.draw_texture_rect(HoldAmbientProps.glow_texture(),Rect2(palms-Vector2(19,12),Vector2(38,24)),false,Color(1,.83,.56,.85))
+
 static func bellows(g,p:Vector2):
  # A tapered leather bag under a wooden paddle, viewed from above like the hearth.
  # The nozzle and feet stay fixed while the rear of the bag compresses.
- var working=g.state.opening>=2 and (HoldForge147.first_firing(g) or fposmod(g.clock,12)<3.2)
- var lift=3+3*sin(g.clock*TAU/1.6) if working else 2.0
+ var pose=bellows_pose(g) if HoldForge147.first_firing(g) else 2
+ var grip=bellows_grip(p,pose)
+ var lift=[7.0,-2.0,2.0,2.0][pose]
  var left=p+Vector2(-23,-17-lift);var tip=p+Vector2(23,-14)
  g.draw_line(p+Vector2(21,-12),p+Vector2(42,-12),Color("302c28"),7)
  g.draw_line(p+Vector2(22,-14),p+Vector2(42,-14),Color("b4935a"),3)
@@ -86,6 +115,10 @@ static func bellows(g,p:Vector2):
  g.draw_line(left+Vector2(8,-2),left+Vector2(10,-10),Color("39352c"),3,true)
  for q in [left+Vector2(8,-2),left+Vector2(10,-10),tip+Vector2(-4,-2)]:
   g.draw_circle(q,1.5,Color("c19a58"));g.draw_circle(q+Vector2(-.3,-.4),.6,Color("e0bf7e"))
+ var near_end=grip+Vector2(-9,2)
+ g.draw_line(top[2],grip+Vector2(8,-2),Color("553b29"),4,true)
+ g.draw_line(near_end,grip+Vector2(9,-2),Color("3a2a20"),4,true)
+ g.draw_line(near_end-Vector2(0,1),grip+Vector2(9,-3),Color("bc9161"),1.5,true)
 
 static func sound_context(g)->String:
  if not workshop(g):return g.room_id if g.surface.room() else g.zone
