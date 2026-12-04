@@ -1,5 +1,6 @@
 """Exercise real child output without returning its contents to the caller."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -43,14 +44,14 @@ class CaptureCommandTests(unittest.TestCase):
                                       '--timeout', '0.5')
             self.assertEqual(result.returncode, 124)
             self.assertTrue(json.loads(result.stdout)['timed_out'])
-            self.assertEqual(log.read_bytes(), b'started\n')
+            self.assertEqual(log.read_bytes(), b'started' + os.linesep.encode())
 
     def test_success_and_missing_executable_have_distinct_status(self):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / 'success.log'
             result = self.run_capture(log, "print('ok')")
             self.assertEqual(result.returncode, 0)
-            self.assertEqual(log.read_bytes(), b'ok\n')
+            self.assertEqual(log.read_bytes(), b'ok' + os.linesep.encode())
             result = subprocess.run([sys.executable, str(SCRIPT), '--log',
                 str(Path(tmp) / 'missing.log'), '--', str(Path(tmp) / 'absent')],
                 capture_output=True)

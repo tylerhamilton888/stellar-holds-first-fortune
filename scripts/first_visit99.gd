@@ -1,7 +1,7 @@
 class_name HoldFirstVisit99
 extends RefCounted
 # Optional opening; all work, stock and larger milestones remain in their existing owners.
-const FORGE_BRIEF="First quest · A hearth gone cold     WASD to walk · J for your journal"
+const FORGE_BRIEF="WASD to walk · E to interact · J for your journal"
 const TASKS=[
  ["Find your feet","Walk around the entrance bay with WASD or the arrow keys. The north stairs lead back to the High Trail."],
  ["Check your pack","Press I to see your tools and supplies. Close it with Escape. Menus pause the world."],
@@ -290,7 +290,7 @@ static func family_lead(g)->Dictionary:
  if not home.visited:
   return {"title":"Old Stonewright's Rise","art":"wood","hint":"Your parents bought the old holding for you. Ivar can show you around, or leave the bunkhouse and follow the eastern road across the bridge. The cottage stands farther east, beside the masonry yard.","goal":"Your own holding · ask Ivar for directions or follow the east road · J"}
  if not home.seeded:return {"title":"Your own holding","art":"wood","hint":"Your ground, buildings and belongings remain yours. O opens building plans. Improve or furnish at your own pace; a finished home with a bed and light can be registered with Ivar after two civic contributions.","goal":"Your own holding · O: build and furnish · J: choose an ambition"}
- return {"title":"A place to make your own","art":"wood","hint":"The cottage is yours. There is room for a lamp by the bed, a table, or whatever you want to make first. O opens your building plans. The road back to Stonebridge is there whenever you want company or paid work.","goal":"Old Stonewright's Rise · O: building plans · J: choose an ambition"}
+ return {"title":"A place to make your own","art":"wood","hint":"The cottage is yours. O opens your plans for furniture, lighting and storage. The road back to Stonebridge is there whenever you want company or paid work.","goal":"Old Stonewright's Rise · O: building plans · J: choose an ambition"}
 static func forge_marker(g)->Dictionary:
  var s=g.state
  if g.zone=="mine" or not HoldFrontier103.family(s):return {}
@@ -301,15 +301,18 @@ static func forge_marker(g)->Dictionary:
   return {"p":HoldRoomLayout.exit_point(area),"label":"Bunkhouse exit"}
  if area=="trail":
   var forge=g.surface.architecture.record(str(HoldFrontier103.data(s).buildings.forge))
-  if not forge.is_empty():return {"p":Vector2(forge.x,forge.y),"label":"Communal forge"}
+  if not forge.is_empty():return {"p":Vector2(forge.x,forge.y),"label":"Communal forge","lift":108}
  if HoldForge147.active(g):
   var hearth=HoldForge147.forge_position(g)
-  if hearth!=Vector2.INF:return {"p":hearth+Vector2(0,35),"label":"Cold hearth","lift":105}
+  if hearth!=Vector2.INF:return {"p":hearth+HoldForge147.Layout.data.furnace_access,"label":"Cold hearth","lift":105}
  return {}
 
 static func family_card(g):
  var q=data(g.state);var lead=family_lead(g)
- HoldMenuView.illustrated_text(g.panel_body,lead.art,lead.title,lead.hint)
+ var title=HoldLedger137.PROJECTS.forge.title if q.focus=="forge" and not HoldLedger137.complete(g.state,"forge") else lead.title
+ HoldMenuView.illustrated_text(g.panel_body,lead.art,title,lead.hint)
+ if q.focus=="forge" and HoldLedger137.data(g.state).inspected and not HoldLedger137.complete(g.state,"forge"):
+  g.label(g.panel_body,HoldLedger137.coal_summary(g.state),15)
  HoldFrontier103.rise_card(g)
  HoldFrontier103.letter(g)
  g.small_button(g.panel_body,"Town services",func():g.open_panel("frontier103"))

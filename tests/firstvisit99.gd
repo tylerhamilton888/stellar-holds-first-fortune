@@ -58,7 +58,17 @@ func run():
  check(HoldFirstVisit99.active(g.state) and g.state.opening==2,"A separate normal fortune cannot overwrite first-visit progress")
  # A directory at the scratch-file path simulates an unwritable save without touching the slot.
  var slot=g.state.save_path()
+ var amount=g.state.money
+ check(g.save_game(true),"Queue a periodic checkpoint")
+ g.state.money+=11
+ check(g.state.poll_autosave(true) and int(JSON.parse_string(FileAccess.get_file_as_string(slot)).money)==amount,"Periodic save owns an isolated snapshot")
+ check(g.save_game(true),"Queue another periodic save")
+ g.state.money+=7
+ check(g.save_game() and int(JSON.parse_string(FileAccess.get_file_as_string(slot)).money)==amount+18,"A newer manual save wins over a pending checkpoint")
  var original=FileAccess.get_sha256(slot)
+ check(DirAccess.make_dir_absolute(slot+".autosave.tmp")==OK,"Block only the periodic staging file")
+ check(g.save_game(true) and not g.state.poll_autosave(true) and FileAccess.get_sha256(slot)==original,"A failed background write preserves the last good fortune")
+ check(DirAccess.remove_absolute(slot+".autosave.tmp")==OK,"Restore background save access")
  check(DirAccess.rename_absolute(slot,slot+".previous")==OK,"Simulate interruption between the two file moves")
  check(HoldState.slot_summary(g.state.save_slot).get("valid",false) and FileAccess.get_sha256(slot)==original,"Slot picker recovers the prior fortune byte for byte")
  check(DirAccess.make_dir_absolute(slot+".tmp")==OK,"Block only this isolated slot's temporary write")

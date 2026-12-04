@@ -22,6 +22,13 @@ func run():
  check(not L.contribute(g,"forge","coal",0) and not L.contribute(g,"forge","coal",-1),"Nonpositive deliveries rejected")
  var before=s.count("coal")
  check(L.contribute(g,"forge","coal",3) and s.count("coal")==before-3,"Partial delivery spends exact pack amount")
+ check(L.coal_summary(s)=="Coal · %d in pack · 3/8 delivered · 5 still to deliver" % s.count("coal"),"Quest accounting distinguishes carried coal from partial deposits")
+ g.open_panel("great_claim102")
+ var counters=g.panel.find_children("*","Label",true,false).filter(func(l):return l.text==L.coal_summary(s))
+ check(counters.size()==1,"The physical Ledger displays the partial delivery")
+ await process_frame
+ if not counters.is_empty():g.panel.find_children("*","ScrollContainer",true,false)[0].ensure_control_visible(counters[0])
+ await snap("forge-partial-delivery");g.close_panel()
  check(not L.contribute(g,"forge","coal",6),"Excess cannot overfill slot")
  desk("forge");check(not L.contribute(g,"forge","coal",1),"Delivery requires physical ledger")
  await introduction181();s=g.state

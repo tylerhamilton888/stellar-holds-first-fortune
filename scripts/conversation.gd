@@ -178,7 +178,7 @@ static func ivar_options(g):
   choose(g,"What needs doing next?",func():
    q.stage=6;s.tracked_npc="ivar";g.save_game();g.talk_line="The lift needs sixteen stone and eight timber. Pinewood's firs are south along the High Trail. Borin and Eldric can help you find your feet.";g.refresh_panel(),true)
  elif HoldLedger137.active(s) and s.opening==1:
-  choose(g,"The Cold Forge · Hold’s Ledger",func():g.open_panel("great_claim102"),true)
+  choose(g,"A hearth gone cold · Hold’s Ledger",func():g.open_panel("great_claim102"),true)
  elif HoldOnboarding.commission_allowed(s) and s.opening in [1,2,3]:
   var job=HoldCampaign.JOBS[s.opening-1]
   choose(g,"Commission: "+job.name,func():g.open_panel("commission"),true)

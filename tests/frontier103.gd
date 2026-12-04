@@ -145,7 +145,13 @@ func run():
  check(g.player==Vector2(2300,1060) and g.surface.house.view.inside(),"E re-enters the same saved starter cottage")
  await snap("home169-cottage")
  for item in ["stone","wood","iron"]:s.add(item,10)
- g.surface.placing="lamp";check(g.surface.place(Vector2(2380,1020)),"Player adds a real paid lamp to the starter cottage")
+ var wood=s.count("wood");var stone=s.count("stone")
+ key(KEY_O);button("Place a bedside lantern")
+ check(g.surface.placing=="lamp" and s.count("wood")==wood,"Home plans preview a real lantern before charging")
+ check(g.surface.place(Vector2(2380,1020)) and s.count("wood")==wood-3 and s.count("stone")==stone-2,"Placing the bedside lantern charges its normal cost once")
+ var minute=HoldCalendar.data(s).minute;HoldCalendar.data(s).minute=1260.0
+ await snap("cottage-bedside-lantern");HoldCalendar.data(s).minute=minute
+ check(not HoldFrontier103.cottage_needs_light(s),"The bedside suggestion clears when the cottage is lit")
  check(HoldFrontier103.home_ready(g),"Improving the original cottage satisfies the home milestone without rebuilding")
  s.surface.decor=s.surface.decor.filter(func(f):return not (f.area=="claim" and f.kind=="lamp" and f.x==2380))
  key(KEY_O);check(g.panel_id=="homestead","Plot O opens the actual home design menu");await snap("home-design-menu");g.close_panel()

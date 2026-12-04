@@ -4,6 +4,8 @@
 
 Source work for the next build adds save-failure recovery and an editor-authored communal forge. Edit `rooms/communal_forge.tscn` to place fixtures and interaction markers. New fortunes seed furniture from those markers. Existing fortunes retain their saved furniture. Run `forge147` and `firstvisit99` for interaction and save-failure regressions. The optional Windows timing run is in [Testing](TESTING.md).
 
+The next source build also follows the first day from Borin’s cold forge through mining and the first visit home. The journal, forge and Ledger share coal totals. The first firing changes the street frontage. The starter cottage offers an optional bedside lantern through normal placement. Periodic saves copy the current fortune before writing in the background. Run `forge147`, `ledger137`, `mining`, `frontier103`, `firstvisit99`, `opening146` and `freight162` for this route.
+
 The walking animation uses eight distance-driven poses for the player’s empty hands and six equipped tool states. The existing costume, beard and hand grips come from each character’s registered upper painting. Check the actual soles in tests/appearance74.gd. The [side-by-side recording](stonebridge-playtest/walk-0.125.4.mp4) shows keyboard travel with the starting pick equipped and stowed. Carrying stone or timber and dedicated story-character drawings have their own animations.
 
 New games still open with Skarrin’s challenge and Ivar’s first job to inspect Borin’s cold hearth. Follow the south door and then the forge marker. See the [playtest guide](PLAYTEST_GUIDE.md) and [backlog](BACKLOG.md).

@@ -351,6 +351,7 @@ func pause_for_focus_loss():
  if playing and panel_id!="pause" and not is_instance_valid(creator):open_panel("pause")
 
 func _process(dt):
+ if not state.poll_autosave():notify("Autosave failed. Check available disk space and folder permissions.")
  if depth_nav!=null:depth_nav.update(dt)
  if playing:
   surface.roads.poll_input();deep.poll_arrival_input()
@@ -400,7 +401,7 @@ func _process(dt):
   deep.agents(dt)
   update_effects(dt)
   autosave+=dt
-  if autosave>45:save_game();autosave=0
+  if autosave>45:save_game(true);autosave=0
   if launching:
    launch_time+=dt
    if launch_time>6:
@@ -835,7 +836,7 @@ func update_effects(dt:float):
 func burst(p:Vector2,c:Color,num:int):
  for i in num:particles.append({"p":p,"v":Vector2(randf_range(-90,90),randf_range(-140,15)),"life":randf_range(.2,.65),"c":c.lightened(randf_range(0,.2)),"size":randf_range(2,4)})
 func notify(s:String):notice=s;notice_time=5.5
-func save_game()->bool:
+func save_game(background:bool=false)->bool:
  if hotbar and playing:hotbar.data().selected=hotbar.selected()
  if surface:surface.remember()
  if deep:deep.remember()
@@ -843,7 +844,7 @@ func save_game()->bool:
  # Flush attracted pickups so an immediate save cannot lose a broken tile's yield.
  for d in drops:state.add(d.item,d.count)
  drops.clear()
- if state.save_world(geo,zone,exterior_position if room_id!="" else player):return true
+ if state.save_world(geo,zone,exterior_position if room_id!="" else player,background):return true
  notify("Save failed. Check available disk space and folder permissions.")
  return false
 
@@ -1995,6 +1996,7 @@ func perform_rescue(reason:String):
  notify(reason+": %d crowns charged. Dig or build your way back next time." % fee);save_game()
 
 func _exit_tree():
+ state.poll_autosave(true)
  if combat:combat.g=null
  if construction:construction.g=null
  if deep:deep.g=null

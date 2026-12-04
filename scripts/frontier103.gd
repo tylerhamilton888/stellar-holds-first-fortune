@@ -243,7 +243,7 @@ static func panel(g):
   g.label(g.panel_body,tenure_text(s),16)
   rise_card(g)
   if s.opening==1:
-   g.button(g.panel_body,"The Cold Forge · staged restoration",func():g.open_panel("great_claim102"))
+   g.button(g.panel_body,"A hearth gone cold · staged restoration",func():g.open_panel("great_claim102"))
   if s.opening in [2,3]:
    var job=HoldCampaign.JOBS[s.opening-1]
    g.label(g.panel_body,job.name+" · "+HoldData.cost_text(job.cost)+" · "+str(job.pay)+" crowns",16)
@@ -303,9 +303,23 @@ static func draw_ground(g):
  for y in range(750,870,40):
   for x in range(920,1120,40):HoldArchitectureStyles.floor_draw(g,Rect2(x,y,40,40),"slate")
 
+static func cottage_needs_light(s)->bool:
+ if not family(s) or not data(s).home169.get("seeded",false):return false
+ var has_bed=false
+ for fixture in s.surface.decor:
+  if fixture.area!="claim" or int(fixture.get("z",0))!=0:continue
+  var pos=Vector2(fixture.x,fixture.y)
+  if fixture.kind=="bed" and pos==HOME_BED:has_bed=true
+  if fixture.kind in ["lamp","hearth"] and pos.distance_to(HOME_BED)<350:return false
+ return has_bed
+
 static func home_panel(g):
  g.label(g.panel_body,"YOUR HOUSEHOLD GROUNDS",22,Color("edc98a"))
  g.label(g.panel_body,"Choose where and how to build. Use the same building plans as Stonebridge, or lay floors, walls, doors, roofs and stairs yourself. Connected upper levels remain usable space. Your bunkhouse room and its stored belongings remain available while you work.",16)
+ if cottage_needs_light(g.state):
+  g.label(g.panel_body,"A light for your first night · optional",18)
+  g.label(g.panel_body,"Inside the cottage, choose a clear spot beside the bed. Left-click to place the lantern or right-click to cancel.",15)
+  g.button(g.panel_body,"Place a bedside lantern · "+HoldFurnishings.cost_text("lamp"),func():g.surface.start_placement("lamp"))
  g.button(g.panel_body,"Choose a building plan",func():g.surface.architecture.browse_only=true;g.open_panel("architecture"))
  g.button(g.panel_body,"Build piece by piece · including stairs and upper floors",func():g.open_panel("house_build"))
  g.button(g.panel_body,"Furniture, beds, lighting and storage",func():g.open_panel("architecture_details"))

@@ -101,7 +101,7 @@ func variant(id:String,count:int=3)->String:
  return id+"_"+str(next)
 func impact(kind:int,broken:bool):
  var dirt=kind in [1,9,10,12]
- effect(variant("dig_real",3) if dirt else variant("pick_real",6),-3.0)
+ effect(variant("dig_real",3) if dirt or kind==5 else variant("pick_real",6),-3.0)
  # Restrained material accents share the exact contact event; never loop.
  if kind in [3,4]:effect(variant("metal",3),-23)
  elif kind==6:effect(variant("crystal",3),-22)

@@ -76,7 +76,33 @@ static func draw(w,b:Dictionary,alpha:float=1.0):
   if d.id==15:HoldMasonryArt.wing(w.g,Rect2(d.p-Vector2(310,230),Vector2(620,230)))
  if not d.get("ward",false) and alpha==1.0 and art.destination.has_point(w.g.player) and w.g.player.y<d.p.y-25:alpha=.35
  elevation(w.g,d,alpha)
+ if w.s.area=="trail" and w.g.state.opening<2 and HoldFrontier103.active(w.g.state):
+  var forge_id=HoldFrontier103.data(w.g.state).buildings.get("forge","")
+  if forge_id!="" and d.get("owner_id","")==forge_id:draw_cold_firebox(w.g,art,alpha)
  if d.get("ward",false):HoldWardDesign.frontage(w,d)
+# Paint only the firebox and chimney mouth. Nearby lamplight belongs to the workshop.
+const FIRE_PATCHES=[Rect2i(710,819,122,129), Rect2i(874,525,54,21)]
+static var cold_patches:Array[Texture2D]=[]
+static func draw_cold_firebox(g,art:Dictionary,alpha:float):
+ if cold_patches.is_empty():
+  var atlas:Image=art.texture.get_image()
+  if atlas==null:return
+  if atlas.is_compressed() and atlas.decompress()!=OK:return
+  for region in FIRE_PATCHES:
+   var patch=atlas.get_region(region)
+   patch.convert(Image.FORMAT_RGBA8)
+   for y in patch.get_height():
+    for x in patch.get_width():
+     var c=patch.get_pixel(x,y)
+     var warmth=smoothstep(.10,.42,c.r-c.b)
+     var ash=.09+c.b*.5
+     patch.set_pixel(x,y,c.lerp(Color(ash*.85,ash,ash*1.09,c.a),warmth))
+   cold_patches.append(ImageTexture.create_from_image(patch))
+ var scale:Vector2=art.destination.size/art.source.size
+ for i in FIRE_PATCHES.size():
+  var patch=Rect2(FIRE_PATCHES[i])
+  var p:Vector2=art.destination.position+(patch.position-art.source.position)*scale
+  g.draw_texture_rect(cold_patches[i],Rect2(p,patch.size*scale),false,Color(1,1,1,alpha))
 static func room_floor(w,area:String):
  var plan=HoldBuildingPlans.geometry(area);var source=plan.template;var g=w.g
  if source=="room:throne":HoldRoyalStage.floor_draw(w,area);return

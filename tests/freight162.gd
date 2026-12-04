@@ -207,7 +207,14 @@ func measure_walk()->Dictionary:
  var before=Time.get_ticks_usec()
  var saved=g.save_game()
  var save_ms=(Time.get_ticks_usec()-before)/1000.0
- freight_check(saved,"Measured the normal autosave writer on this fortune")
+ freight_check(saved,"Measured the manual save writer on this fortune")
+ var enqueue_start=Time.get_ticks_usec()
+ saved=g.save_game(true)
+ var enqueue_ms=(Time.get_ticks_usec()-enqueue_start)/1000.0
+ while g.state.autosave_thread!=null:
+  await process_frame
+ var autosave_ms=(Time.get_ticks_usec()-enqueue_start)/1000.0
+ freight_check(saved and FileAccess.file_exists(g.state.save_path()),"Periodic checkpoint finishes during active play")
  var previous=Time.get_ticks_usec()
  for direction in ["right","left","right","left"]:
   Input.action_press(direction)
@@ -220,4 +227,4 @@ func measure_walk()->Dictionary:
  g.set_process(false)
  freight_check(g.panel_id=="" and DisplayServer.get_name()!="headless","Measured an unpaused rendered walk")
  samples.sort()
- return {"frames":samples.size(),"median_ms":samples[59],"p95_ms":samples[113],"p99_ms":samples[118],"worst_ms":samples.back(),"save_ms":save_ms}
+ return {"frames":samples.size(),"median_ms":samples[59],"p95_ms":samples[113],"p99_ms":samples[118],"worst_ms":samples.back(),"save_ms":save_ms,"autosave_enqueue_ms":enqueue_ms,"autosave_total_ms":autosave_ms}

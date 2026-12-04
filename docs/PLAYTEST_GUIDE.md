@@ -8,6 +8,10 @@ Use WASD to walk and E to interact. Your first quest, **A hearth gone cold**, st
 
 Follow the west fork for the Ledger and the southeast fork for Pinewood. Press I for the pack, J for the journal or M for the Ledger. From the book in town, E opens the delivery page. When testing inventory, search for a material, switch between carried items and the catalogue, and pin a supply to a quick-bar slot. Escape closes the page.
 
-For deeper testing, check building placement at the cottage, walking up and down the lodge stairs, mining beneath the holding and returning through the same entrance. Reload midway through the introduction or after making a change at home.
+On the next source build, try the first day in this order:
+
+1. Look at the forge from the street before inspecting the cold hearth. Bring three coal to the Ledger and check that it records **3/8 delivered** and **5 still to deliver**. Return with the rest. At the forge, choose **Relight the communal forge**, then step outside to see the lit firebox. Save and reload there.
+2. Enter Old Workings north of town. Face a coal seam and hold the pick steady. The chips come back toward the open passage. When the face breaks, E lifts the loose load. Use the borrowed stonebreaker to turn it into usable coal.
+3. Ask Ivar to show you Old Stonewright’s Rise, or walk east across the bridge. Enter the cottage and press O. **Place a bedside lantern** starts an optional furnishing preview. Choose a clear spot beside the bed and left-click to spend three wood and two stone. Return at dusk or reload to see the light.
 
 To check the walking animation, cross a clear stretch of road sideways and then towards the camera. Compare the starting pick with empty hands. [Before and after at game speed](stonebridge-playtest/walk-0.125.4.mp4).

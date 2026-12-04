@@ -62,7 +62,7 @@ static func stock(g,p:Vector2,kind:String):
 static func bellows(g,p:Vector2):
  # A tapered leather bag under a wooden paddle, viewed from above like the hearth.
  # The nozzle and feet stay fixed while the rear of the bag compresses.
- var working=g.state.opening>=2 and fposmod(g.clock,12)<3.2
+ var working=g.state.opening>=2 and (HoldForge147.first_firing(g) or fposmod(g.clock,12)<3.2)
  var lift=3+3*sin(g.clock*TAU/1.6) if working else 2.0
  var left=p+Vector2(-23,-17-lift);var tip=p+Vector2(23,-14)
  g.draw_line(p+Vector2(21,-12),p+Vector2(42,-12),Color("302c28"),7)

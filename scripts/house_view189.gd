@@ -11,7 +11,16 @@ var signature=0
 var cached:Array=[]
 var cooldown=0.0
 func _init(house):owner=weakref(house)
+# Room topology cannot change within one synchronous draw. Revalidate at its start
+# so construction edits, floor changes and loaded fortunes are visible immediately.
+var drawing_claim=false
+func begin_draw():
+ if h.s.area=="claim":
+  groups()
+  drawing_claim=true
+func end_draw():drawing_claim=false
 func groups()->Array:
+ if drawing_claim:return cached
  if h.s.area!="claim":return []
  var map=h.tiles();var stamp=hash([map,h.level()])
  if stamp==signature:return cached

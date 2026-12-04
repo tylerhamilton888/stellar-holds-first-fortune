@@ -316,7 +316,12 @@ func hit(c:Vector2i,thermal:bool=false):
  HoldWorkEnergy.spend(g.state,.08)
  g.sound.impact(result.kind,result.broken);pulse=.18 if result.broken else .14;contact_hold=.09 if result.broken else .055
  var color=ore_color(result.kind) if result.kind in [3,4,5,6] else color(result.kind,world.depth()).lightened(.25)
- for i in (15 if result.broken else 7):sparks.append({"p":contact,"v":Vector2.from_angle(randf()*TAU)*randf_range(30,140),"life":randf_range(.15,.5),"color":color,"kind":result.kind,"size":randf_range(2,5)})
+ var outward=Deepworks.center(c).direction_to(g.player)
+ if outward==Vector2.ZERO:outward=Vector2.UP
+ for i in (15 if result.broken else 7):
+  var velocity=outward.rotated(randf_range(-1.2,1.2))*randf_range(30,140)
+  var tint=Color("444957").lightened(randf_range(0,.18)) if result.kind==5 else color
+  sparks.append({"p":contact,"v":velocity,"life":randf_range(.15,.5),"color":tint,"kind":result.kind,"size":randf_range(2,5)})
  if result.broken:
   recover_face(c,result,thermal)
   if not thermal and mining_method=="hammer" and work.section:
@@ -333,12 +338,15 @@ func recover_face(c:Vector2i,result:Dictionary,thermal:bool=false):
  if result.item in ["food","water"] and result.count>0:
   HoldDisciplines.award(g.state,"gathering")
   if HoldDisciplines.has(g.state,"field_lore"):result.count+=1
- if thermal or not g.handworks.rock(result,c):haul.collect(result.item,result.count,g.player)
+ var loose=not thermal and g.handworks.rock(result,c)
+ if not loose:haul.collect(result.item,result.count,g.player)
+ var units=int(g.handworks.data().loose.back().units) if loose else int(result.count)
+ var caption="%d %s · E to lift" if loose else "+%d %s"
  rubble.append({"p":Vector2(c)*40,"kind":result.kind,"life":.42})
  for message in messages:
-  if message.get("item","")==result.item and message.p.distance_to(Deepworks.center(c))<90:
-   message.units=int(message.units)+int(result.count);message.text="+%d %s" % [message.units,HoldData.ITEMS[result.item].name];message.life=1.25;return
- messages.append({"p":Deepworks.center(c)+Vector2(0,-24),"item":result.item,"units":result.count,"text":"+%d %s" % [result.count,HoldData.ITEMS[result.item].name],"life":1.25})
+  if message.get("item","")==result.item and message.get("loose",false)==loose and message.p.distance_to(Deepworks.center(c))<90:
+   message.units=int(message.units)+units;message.text=caption % [message.units,HoldData.ITEMS[result.item].name];message.life=1.25;return
+ messages.append({"p":Deepworks.center(c)+Vector2(0,-24),"item":result.item,"units":units,"loose":loose,"text":caption % [units,HoldData.ITEMS[result.item].name],"life":1.25})
  while messages.size()>3:messages.pop_front()
 func agents(dt:float):
  ensure()
