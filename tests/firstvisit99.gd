@@ -58,10 +58,15 @@ func run():
  check(HoldFirstVisit99.active(g.state) and g.state.opening==2,"A separate normal fortune cannot overwrite first-visit progress")
  # A directory at the scratch-file path simulates an unwritable save without touching the slot.
  var slot=g.state.save_path()
- var amount=g.state.money
+ var amount=g.state.money;var coal=g.state.count("coal")
+ var other_slot=HoldState.slot_path(3);var other_hash=FileAccess.get_sha256(other_slot) if FileAccess.file_exists(other_slot) else ""
  check(g.save_game(true),"Queue a periodic checkpoint")
- g.state.money+=11
- check(g.state.poll_autosave(true) and int(JSON.parse_string(FileAccess.get_file_as_string(slot)).money)==amount,"Periodic save owns an isolated snapshot")
+ g.state.money+=11;g.state.add("coal",2);g.state.save_slot=3
+ check(g.state.poll_autosave(true),"Pending checkpoint completes after changing the active slot")
+ var snapshot=JSON.parse_string(FileAccess.get_file_as_string(slot))
+ check(int(snapshot.money)==amount and int(snapshot.inventory.get("coal",0))==coal,"Periodic save owns an isolated inventory snapshot")
+ check((FileAccess.get_sha256(other_slot) if FileAccess.file_exists(other_slot) else "")==other_hash,"The pending write stays in its original slot")
+ g.state.save_slot=2
  check(g.save_game(true),"Queue another periodic save")
  g.state.money+=7
  check(g.save_game() and int(JSON.parse_string(FileAccess.get_file_as_string(slot)).money)==amount+18,"A newer manual save wins over a pending checkpoint")
