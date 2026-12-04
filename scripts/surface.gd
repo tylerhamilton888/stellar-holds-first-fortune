@@ -632,7 +632,9 @@ func place(p:Vector2)->bool:
   g.state.surface.chests[id]={"area":area,"z":house.level(),"x":p.x,"y":p.y,"items":{}}
  else:g.state.surface.decor.append({"area":area,"z":house.level(),"x":p.x,"y":p.y,"kind":placing})
  if area=="room:home" or HoldFrontier103.private_room(g):g.state.surface.facts.quarters_build=true;HoldFirstVisit99.furnished(g,placing)
- g.state.surface.facts.build=true;placing="";g.sound.effect("build");g.save_game();return true
+ var title=HoldFurnishings.ITEMS[placing].title
+ g.state.surface.facts.build=true;placing="";g.sound.effect("build")
+ g.notify("%s placed." % title);g.save_game();return true
 func transfer(item:String,n:int,deposit:bool,save:bool=true)->int:
  var c=g.state.surface.chests.get(selected_chest,{})
  if c.is_empty() or not house.local(c) or g.player.distance_to(Vector2(c.x,c.y))>85:return 0

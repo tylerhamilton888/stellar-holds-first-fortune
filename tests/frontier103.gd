@@ -96,6 +96,7 @@ func run():
  key(KEY_O);button("Place a bedside lantern")
  check(g.surface.placing=="lamp" and s.count("wood")==wood,"Home plans preview a real lantern before charging")
  check(g.surface.place(Vector2(2380,1020)) and s.count("wood")==wood-3 and s.count("stone")==stone-2,"Placing the bedside lantern charges its normal cost once")
+ check(g.notice=="Standing lantern placed.","The successful build replaces the placement instructions")
  var minute=HoldCalendar.data(s).minute;HoldCalendar.data(s).minute=1260.0
  await snap("cottage-bedside-lantern");HoldCalendar.data(s).minute=minute
  check(not HoldFrontier103.cottage_needs_light(s),"The bedside suggestion clears when the cottage is lit")
@@ -153,7 +154,7 @@ func run():
  check(not HoldFrontier103.home_ready(g),"The unlit starter cottage does not award improvement credit")
  at(Vector2(2300,1050));check(g.surface.walkable(g.player),"Starter cottage interior has a clear approach")
  check(not g.surface.walkable(Vector2(2300,1100)) and g.surface.walkable(Vector2(2300,1140)),"Starter threshold requires deliberate entry and retains a clear yard landing")
- key(KEY_E)
+ g.surface.house.view.cooldown=0;key(KEY_E)
  check(g.player==Vector2(2300,1140) and not g.surface.house.view.inside(),"E leaves the starter cottage into its yard")
  settle();g.surface.house.view.cooldown=0;key(KEY_E);settle()
  check(g.player==Vector2(2300,1060) and g.surface.house.view.inside(),"E re-enters the same saved starter cottage")
