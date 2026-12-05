@@ -1,6 +1,6 @@
 ## Next build · Stonebridge at work
 
-Borin pumps the bellows and warms his hands. Timber bridges have stone ends and foreground rails. Mine benches and ore cast fitted shadows. Cart ruts follow Pinewood’s haul roads.
+Borin pumps painted bellows and warms his hands as the coals brighten. In Old Workings, the miner lifts the same coal that falls from the seam. The cottage steps meet the worn path. Timber bridges have layered rails, mine equipment has fitted shadows, and cart ruts follow Pinewood’s haul roads.
 
 ## 0.125.4 · Player walking animation
 

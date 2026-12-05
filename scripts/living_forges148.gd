@@ -87,38 +87,31 @@ static func draw_bellows_smith(g, station:Vector2):
   var palms = foot + Vector2(16,-35)
   g.draw_texture_rect(HoldAmbientProps.glow_texture(),Rect2(palms-Vector2(19,12),Vector2(38,24)),false,Color(1,.83,.56,.85))
 
+const BELLOWS = preload("res://assets/stonebridge_assembly/forge-bellows.png")
+
 static func bellows(g,p:Vector2):
- # A tapered leather bag under a wooden paddle, viewed from above like the hearth.
- # The nozzle and feet stay fixed while the rear of the bag compresses.
  var pose=bellows_pose(g) if HoldForge147.first_firing(g) else 2
  var grip=bellows_grip(p,pose)
- var lift=[7.0,-2.0,2.0,2.0][pose]
- var left=p+Vector2(-23,-17-lift);var tip=p+Vector2(23,-14)
- g.draw_line(p+Vector2(21,-12),p+Vector2(42,-12),Color("302c28"),7)
- g.draw_line(p+Vector2(22,-14),p+Vector2(42,-14),Color("b4935a"),3)
- for x in [-19,16]:
-  g.draw_line(p+Vector2(x,-7),p+Vector2(x,0),Color("342d26"),5)
-  g.draw_line(p+Vector2(x-1,-6),p+Vector2(x-1,-1),Color("80603e"),1)
- var bag=PackedVector2Array([left+Vector2(-2,1),left+Vector2(4,-7),tip+Vector2(1,0),tip+Vector2(0,8),p+Vector2(-19,-3),p+Vector2(-25,-9)])
- g.draw_colored_polygon(bag,Color("30231d"));g.draw_polyline(bag+PackedVector2Array([bag[0]]),Color("201b18"),1.5,true)
- for i in 4:
-  var t=float(i)/4
-  var rear=left.lerp(p+Vector2(-23,-5),t)
-  var front=tip.lerp(p+Vector2(22,-7),t)
-  g.draw_polyline(PackedVector2Array([rear+Vector2(0,-2),rear+Vector2(4,2),front]),Color("795139") if i%2==0 else Color("493125"),2,true)
- var top=PackedVector2Array([left+Vector2(-2,-2),left+Vector2(3,-11),left+Vector2(19,-13),tip+Vector2(0,-3),tip+Vector2(-2,1),left+Vector2(5,2)])
- g.draw_colored_polygon(top,Color("765333"));g.draw_polyline(top+PackedVector2Array([top[0]]),Color("2a211a"),1.5,true)
- g.draw_polyline(PackedVector2Array([top[0]+Vector2(1,0),top[1]+Vector2(1,1),top[2]+Vector2(0,1),top[3]]),Color("b18a54"),1,true)
- for i in 3:
-  var start=left+Vector2(5+i*5,-8)
-  g.draw_line(start,tip+Vector2(-5,-3+i),Color("5d4028"),.7,true)
- g.draw_line(left+Vector2(8,-2),left+Vector2(10,-10),Color("39352c"),3,true)
- for q in [left+Vector2(8,-2),left+Vector2(10,-10),tip+Vector2(-4,-2)]:
-  g.draw_circle(q,1.5,Color("c19a58"));g.draw_circle(q+Vector2(-.3,-.4),.6,Color("e0bf7e"))
- var near_end=grip+Vector2(-9,2)
- g.draw_line(top[2],grip+Vector2(8,-2),Color("553b29"),4,true)
- g.draw_line(near_end,grip+Vector2(9,-2),Color("3a2a20"),4,true)
- g.draw_line(near_end-Vector2(0,1),grip+Vector2(9,-3),Color("bc9161"),1.5,true)
+ # Register the painted grip to the palms. The pivot, nozzle and base rail
+ # share their vertices in every pose, including when the smith steps away.
+ var size=Vector2(78,40)
+ var origin=p+Vector2(-29,-40)
+ var travel=grip-(origin+size*Vector2(.055,.58))
+ var columns=[0.0,.18,.79,1.0]
+ var rows=[0.0,.58,.92,1.0]
+ for x in range(columns.size()-1):
+  for y in range(rows.size()-1):
+   var uv=PackedVector2Array([Vector2(columns[x],rows[y]),Vector2(columns[x+1],rows[y]),Vector2(columns[x+1],rows[y+1]),Vector2(columns[x],rows[y+1])])
+   var points=PackedVector2Array()
+   for corner in uv:
+    var weight=(1.0-smoothstep(.18,.79,corner.x))*(1.0-smoothstep(.58,.92,corner.y))
+    points.append(origin+corner*size+travel*weight)
+   g.draw_polygon(points,PackedColorArray([Color("e4d2b9")]),uv,BELLOWS)
+
+static func air_blast(g)->float:
+ if not HoldForge147.first_firing(g) or g.opening_scene.step>0 or g.opening_scene.age>=2*STROKE_SECONDS:return 0.0
+ var phase=fposmod(g.opening_scene.age,STROKE_SECONDS)
+ return smoothstep(.40,.54,phase)*(1.0-smoothstep(.59,1.22,phase))
 
 static func sound_context(g)->String:
  if not workshop(g):return g.room_id if g.surface.room() else g.zone
