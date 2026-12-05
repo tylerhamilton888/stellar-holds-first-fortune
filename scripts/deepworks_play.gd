@@ -342,11 +342,19 @@ func recover_face(c:Vector2i,result:Dictionary,thermal:bool=false):
  if not loose:haul.collect(result.item,result.count,g.player)
  var units=int(g.handworks.data().loose.back().units) if loose else int(result.count)
  var caption="%d %s · E to lift" if loose else "+%d %s"
- rubble.append({"p":Vector2(c)*40,"kind":result.kind,"life":.42})
+ var fracture={"p":Vector2(c)*40,"kind":result.kind,"life":.42}
+ if loose and result.kind==5:
+  var chunk=g.handworks.data().loose.back()
+  var exposed=Deepworks.center(c).direction_to(g.player)
+  var toe=Deepworks.center(c)+exposed*17
+  chunk.x=toe.x;chunk.y=toe.y
+  fracture.raw_id=chunk.id
+  fracture.lip=Deepworks.center(c)+exposed*8
+ rubble.append(fracture)
  for message in messages:
-  if message.get("item","")==result.item and message.get("loose",false)==loose and message.p.distance_to(Deepworks.center(c))<90:
+  if not loose and message.get("item","")==result.item and message.get("loose",false)==loose and message.p.distance_to(Deepworks.center(c))<90:
    message.units=int(message.units)+units;message.text=caption % [message.units,HoldData.ITEMS[result.item].name];message.life=1.25;return
- messages.append({"p":Deepworks.center(c)+Vector2(0,-24),"item":result.item,"units":units,"loose":loose,"text":caption % [units,HoldData.ITEMS[result.item].name],"life":1.25})
+ messages.append({"p":Deepworks.center(c)+Vector2(0,-63),"raw_id":g.handworks.data().loose.back().id if loose else -1,"item":result.item,"units":units,"loose":loose,"text":caption % [units,HoldData.ITEMS[result.item].name],"life":1.25})
  while messages.size()>3:messages.pop_front()
 func agents(dt:float):
  ensure()
@@ -494,6 +502,27 @@ func draw_contact_shadow(actor:Dictionary, offset:Vector2):
  var soles=Vector2(0,11) if actor.has("player") or actor.has("agent") or actor.get("kind","")=="workplace98" else Vector2.ZERO
  shadow_oval(p+soles,Vector2(16,4.5),.24,offset)
 
+# Dress the excavated north wall only where the arrival floor still meets rock.
+# Preserve mined openings and the original positions of both passages.
+func arrival_wall():
+ var entrance=HoldMineEntrance.inside_position(world)
+ if not Rect2(g.camera-Vector2(245,24),Vector2(1450,588)).has_point(entrance):return
+ var door=Deepworks.cell(entrance)
+ var seen=world.layer().seen
+ for x in range(maxi(1,door.x-6),mini(Deepworks.W-1,door.x+6)):
+  var cell=Vector2i(x,door.y)
+  if not seen.has(Deepworks.key(cell)) or world.at(cell)!=0 or world.at(cell+Vector2i.UP)==0:continue
+  var edge=Vector2(cell)*40
+  var left=7.0+sin(x*2.3)*4
+  var right=7.0+sin((x+1)*2.3)*4
+  var crest=PackedVector2Array([edge+Vector2(0,left),edge+Vector2(13,left+4),edge+Vector2(27,right-3),edge+Vector2(40,right)])
+  var face=PackedVector2Array([edge-Vector2(0,12),edge+Vector2(40,-12),crest[3],crest[2],crest[1],crest[0]])
+  var uv=PackedVector2Array()
+  for vertex in face:
+   uv.append(Vector2(fposmod(edge.x,560)+vertex.x-edge.x,180+vertex.y-edge.y)/STONE.get_size())
+  g.draw_polygon(face,PackedColorArray([Color("535963")]),uv,STONE)
+  g.draw_polyline(crest,Color(.055,.065,.078,.68),2.0,true)
+
 func draw():
  ensure();g.backdrop.visible=false
  g.draw_set_transform(Vector2.ZERO);g.draw_rect(Rect2(0,0,960,540),Color("101b24"))
@@ -570,7 +599,14 @@ func draw():
       for j in 3:
        var chip=p+Vector2(8+j*11,37)
        g.draw_colored_polygon(PackedVector2Array([chip,chip+Vector2(3,-4),chip+Vector2(7,0)]),base.lightened(.2))
-    if k in [3,4,5,6]:
+    if k==5:
+     # A dark band of bedded coal catches light along its sheared upper lip.
+     var ridge=p+Vector2(0 if world.at(c+Vector2i.LEFT)==5 else 3+posmod(h,7),19+sin(x*.91+y*1.7)*7)
+     var end=p+Vector2(40 if world.at(c+Vector2i.RIGHT)==5 else 35-posmod(h,4),19+sin((x+1)*.91+y*1.7)*7)
+     var shoulder=ridge.lerp(end,.55)+Vector2(0,-3)
+     g.draw_colored_polygon(PackedVector2Array([ridge,shoulder,end,end+Vector2(0,5),shoulder+Vector2(-4,8),ridge+Vector2(0,4)]),Color("171b23").darkened(1-light))
+     g.draw_polyline(PackedVector2Array([ridge+Vector2(3,0),shoulder,end-Vector2(7,0)]),Color("66707c").darkened(1-light),1.1,true)
+    elif k in [3,4,6]:
      var oc=ore_color(k).darkened(1-light)
      for j in [2,4,7][world.grade(c)]:
       var q=p+Vector2(9+(h+j*7)%24,9+(h/9+j*7)%20)
@@ -623,6 +659,7 @@ func draw():
   else:preload("res://stair/flight.gd").draw(g,Rect2(p+Vector2(-3,1),Vector2(46,38)),1. if z==int(link.upper) else 0.)
   # Passage names and keys are shown in the contextual HUD, never over actors.
  HoldEstateCellar.draw(g)
+ if z==0 and g.state.active_site=="hold":arrival_wall()
  HoldMineworks143.draw_floor(g)
  for prop in HoldMineworks143.props(world):HoldMineworks143.draw_prop(g,prop)
  for id in l.fixtures:
@@ -691,7 +728,16 @@ func draw():
   elif actor.get("kind","")=="workplace98":HoldWorkplace98.draw_person(g,actor,offset)
   elif actor.get("kind","")=="rescue_crew":HoldAncestralClaim.draw(g,actor,offset)
   elif actor.get("kind","")=="fighter":g.fight.draw_enemy(actor.enemy)
-  elif actor.get("kind","")=="handwork":g.handworks.draw_object(actor)
+  elif actor.get("kind","")=="handwork":
+   var drawn=false
+   if actor.has("raw") and not rubble.is_empty():
+    for fracture in rubble:
+     if fracture.get("raw_id",-1)!=actor.raw.id:continue
+     var t=1.0-fracture.life/.42
+     var base=Vector2(fracture.lip).lerp(p,smoothstep(0,1,t))-Vector2(0,sin(PI*t)*9)
+     g.handworks.raw_sprite(actor.raw,base,lerpf(27,40,smoothstep(0,.65,t)))
+     drawn=true;break
+   if not drawn:g.handworks.draw_object(actor)
   elif actor.has("player"):
    if g.combat.armed:g.fight.draw_player(p+Vector2(0,12+elevation),1.0,offset);continue
    var profile=g.state.appearance.duplicate();profile.air_pose=0;profile.gait_time=g.gait_clock
@@ -738,7 +784,11 @@ func draw():
   if int(s.get("kind",2))==6:g.draw_line(s.p,s.p+s.v.normalized()*s.size*2,tint,2)
   elif int(s.get("kind",2))==1:g.draw_circle(s.p,s.size*1.8,Color(tint,.24*clampf(s.life*4,0,1)))
   else:g.draw_colored_polygon(PackedVector2Array([s.p,s.p+Vector2(s.size,-s.size*.6),s.p+Vector2(s.size*1.2,s.size*.5),s.p+Vector2(-s.size*.3,s.size*.4)]),tint)
- for m in messages:A.text(g,m.p,m.text,13,Color(1,.88,.62,minf(1,m.life)))
+ for m in messages:
+  if m.get("raw_id",-1)>=0 and not g.handworks.data().loose.any(func(raw):return raw.id==m.raw_id):continue
+  var label_pos:Vector2=m.p
+  if absf(label_pos.x-g.player.x)<110:label_pos.y=minf(label_pos.y,g.player.y-64)
+  A.text(g,label_pos,m.text,13,Color(1,.88,.62,minf(1,m.life)))
  if pulse>0:g.draw_arc(contact,4+(1-pulse/.14)*17,0,TAU,12,Color(1,.9,.7,pulse*5),2)
  g.draw_set_transform(Vector2.ZERO);A.draw_offset=Vector2.ZERO
  if not g.ui.visible or g.opening_scene is HoldQuestScene181:return

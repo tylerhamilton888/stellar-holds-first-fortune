@@ -35,12 +35,20 @@ static func shell(g,area:String,geom:Dictionary):
     # The hood sits between two wall piers. An elbow brings the uptake back to the furnace.
     var vent_x=r.position.x+240
     var duct=PackedVector2Array([Vector2(vent_x,r.position.y+9),Vector2(vent_x,r.position.y+28),Vector2(hearth.x+6,r.position.y+53),hearth+Vector2(6,-90)])
-    g.draw_polyline(duct,Color("322c29"),17,true);g.draw_polyline(duct,Color("78543b"),12,true)
-    g.draw_polyline(duct,Color("ab7a51"),4,true)
-    for y in [r.position.y+57,r.position.y+69]:
-     g.draw_line(Vector2(hearth.x-2,y),Vector2(hearth.x+14,y),Color("483c33"),4)
+    g.draw_polyline(duct,Color("292724"),15,true)
+    g.draw_polyline(duct,Color("51483f"),11,true)
+    for i in range(1,duct.size()):
+     var start=duct[i-1];var end=duct[i]
+     var normal=start.direction_to(end).orthogonal()
+     g.draw_line(start-normal*3,end-normal*3,Color("887764"),1.7,true)
+     var joint=start.lerp(end,.62)
+     g.draw_line(joint-normal*7,joint+normal*7,Color("302d29"),3.5,true)
+     g.draw_circle(joint-normal*5,1.25,Color("ad977c"))
    var apron=Rect2(hearth+Vector2(-105,-47),Vector2(213,85))
-   Ground.plaza(g,apron,Color("544f46"),Color("837054"))
+   if source=="room:communal148":
+    HoldArchitectureStyles.floor_draw(g,apron,"slate",Color("a59989"))
+    g.draw_line(apron.position+Vector2(0,apron.size.y),apron.end,Color("342f29"),2)
+   else:Ground.plaza(g,apron,Color("544f46"),Color("837054"))
    var grate=Rect2(hearth+Vector2(-43,16),Vector2(86,13))
    g.draw_rect(grate,Color("494540"));g.draw_rect(grate,Color("282a2b"),false,2)
    for i in range(4,83,7):g.draw_line(grate.position+Vector2(i,2),grate.position+Vector2(i-2,11),Color("26292a"),2)
@@ -62,7 +70,7 @@ static func home_objects(g)->Array:
     var d:Vector2i=group.portals[k]
     var p=h.center(h.coords(k))
     if d==Vector2i.DOWN and p.distance_to(g.player)<640:
-     list.append({"kind":"handwork","p":p,"sort_y":-100001.,"porch_sill":p})
+     list.append({"kind":"handwork","p":p,"sort_y":-100001.,"porch_sill":p,"starter_landing":p+Vector2(0,20)==HoldTimberWing.THRESHOLD and HoldTimberWing.matches_shell(g,group)})
   return list
  var room=h.view.current()
  for f in g.state.surface.decor:
@@ -99,8 +107,28 @@ static func home_paint(g,o):
  elif o.has("sun"):light(g,o.sun,Vector2(80,57),Color(1,.82,.64,.33))
  elif o.has("porch_sill"):
   var p:Vector2=o.porch_sill
+  if o.get("starter_landing",false):
+   cottage_landing(g,p+Vector2(0,20))
+   return
   var r=Rect2(p+Vector2(-34,19),Vector2(68,18))
   Ground.plaza(g,r,Color("9d9279"),Color("807158"))
+
+# Use the porch road's painted stones and dirt at their native scale.
+# The upper course disappears under the tread, the lower course joins the bend.
+static func cottage_landing(g,foot:Vector2):
+ var walk=preload("res://assets/timber_wing/claim_path.gd")
+ var porch:Texture2D=walk.PORCH[0][1]
+ var origin:Vector2=walk.PORCH[0][0]
+ # Widen the native upper turn to the last tread. At the lower row the
+ # UVs and world positions meet the undistorted road pixel for pixel.
+ var top_y=foot.y-8
+ var bottom_y=foot.y+36
+ var source_x=Vector2(0,103)
+ var points=PackedVector2Array([Vector2(foot.x-82,top_y),Vector2(foot.x+87,top_y),Vector2(origin.x+source_x.y,bottom_y),Vector2(origin.x,bottom_y)])
+ var uv=PackedVector2Array()
+ for v in [Vector2(source_x.x,top_y-origin.y),Vector2(source_x.y,top_y-origin.y),Vector2(source_x.y,bottom_y-origin.y),Vector2(source_x.x,bottom_y-origin.y)]:
+  uv.append(v/porch.get_size())
+ g.draw_polygon(points,PackedColorArray([Color.WHITE]),uv,porch)
 
 # Return rugs and flush stone bases only where there is furniture to use them.
 # Adjacent bunks and counters share one run; moving a piece breaks the run.

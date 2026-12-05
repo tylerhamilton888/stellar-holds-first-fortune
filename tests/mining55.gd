@@ -1,7 +1,14 @@
 extends "res://tests/support/game_fixture.gd"
+# Replay the mouse in world space so a moving desktop cursor or another Godot
+# window cannot redirect the swing while the viewport is being captured.
+class ReplayGame extends "res://scripts/main.gd":
+ var replay_aim=Vector2.INF
+ func world_mouse()->Vector2:
+  return super.world_mouse() if replay_aim==Vector2.INF else replay_aim
+
 func same(a,b)->bool:return JSON.stringify(JSON.parse_string(JSON.stringify(a)))==JSON.stringify(JSON.parse_string(JSON.stringify(b)))
 func aim_at(p:Vector2):
- g.camera=g.deep.camera_target();root.warp_mouse((p-g.camera)*root.get_visible_rect().size/Vector2(960,540));await frames(2)
+ g.camera=g.deep.camera_target();g.replay_aim=p;await frames(2)
 func mouse(pressed:bool):
  var e=InputEventMouseButton.new();e.button_index=MOUSE_BUTTON_LEFT;e.pressed=pressed;Input.parse_input_event(e);await process_frame
 func shift(pressed:bool):
@@ -15,7 +22,7 @@ func cut(c:Vector2i,method:String="pick"):
 func run():
  var args=OS.get_cmdline_user_args()
  output=args[0] if not args.is_empty() else "res://docs/testing/mining-0.55.0";DirAccess.make_dir_recursive_absolute(output)
- g=load("res://main.tscn").instantiate();root.add_child(g);g.set_process(false);g.skip_arrival=true;g.start_game(false);settle();g.state.opening=4;HoldOnboarding.ensure(g.state).fresh=false
+ g=load("res://main.tscn").instantiate();g.set_script(ReplayGame);root.add_child(g);g.set_process(false);g.skip_arrival=true;g.start_game(false);settle();g.state.opening=4;HoldOnboarding.ensure(g.state).fresh=false
  if args.size()>1:g.state.appearance=HoldAppearance.normalized({"sculpt":int(args[1]),"hair_color":3})
  g.surface.enter("trail",Vector2(950,340));settle();key(KEY_E);settle()
  check(g.zone=="mine","Existing trail doorway enters integrated Deepworks")
@@ -123,6 +130,14 @@ func run():
  var coal=h.data().loose.back()
  check(HoldHandworks.raw_item(coal)=="coal" and not g.deep.sparks.is_empty() and g.deep.sparks.all(func(chip):return chip.kind==5 and chip.v.x<0),"Coal flakes travel back from the exposed face")
  check(g.deep.messages.back().text=="%d %s · E to lift" % [coal.units,HoldData.ITEMS.coal.name],"The break caption names the loose coal and the pickup control")
+ # Crew production shares this overlay and has no pickup record.
+ g.deep.messages.append({"p":g.player+Vector2(-160,-28),"text":"Crew +2 Stone","life":1.2})
  await snap("coal-face-release")
+ var bay_mason=HoldFirstShift.actors(g).filter(func(actor):return actor.role=="mason")
+ check(bay_mason.size()==1 and bay_mason[0].p.distance_to(HoldMineEntrance.inside_arrival(w))>55,"Crew bench leaves the arriving Dwarf a clear silhouette")
+ g.player=h.pos(coal);key(KEY_E)
+ check(h.carry_action()=="lift_coal" and h.data().carry.back().id==coal.id,"Lifting preserves the actual coal and selects its painted pose")
+ await frames(25)
+ check(h.carry_action()=="carry_coal","Settled shoulder load retains the coal appearance")
  print("MINING55: ",passed," passed / ",failed," failed")
  g.sound.stop_all();g.queue_free();await process_frame;quit(1 if failed else 0)

@@ -524,9 +524,9 @@ func pushing() -> bool:
 func carry_action() -> String:
 	var cargo = data().carry
 	if working: return ""
-	if cargo.is_empty(): return "lift_" + str(setting_down.kind) if not setting_down.is_empty() else ""
+	if cargo.is_empty(): return ("lift_coal" if raw_item(setting_down)=="coal" else "lift_" + str(setting_down.kind)) if not setting_down.is_empty() else ""
 	if cargo.size() > 1: return "double_" + (cargo[0].kind if cargo[0].kind == cargo[1].kind else "mixed")
-	return ("lift_" if lift > 0 else "carry_") + str(cargo[0].kind)
+	return ("lift_" if lift > 0 else "carry_") + ("coal" if raw_item(cargo[0])=="coal" else str(cargo[0].kind))
 func carry_phase() -> float: return clampf(lift / 0.35 if not setting_down.is_empty() else 1 - lift / 0.35, 0, 1)
 func carried(p: Vector2):
 	if not pushing(): return
