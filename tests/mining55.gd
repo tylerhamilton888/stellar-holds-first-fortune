@@ -130,6 +130,8 @@ func run():
  var coal=h.data().loose.back()
  check(HoldHandworks.raw_item(coal)=="coal" and not g.deep.sparks.is_empty() and g.deep.sparks.all(func(chip):return chip.kind==5 and chip.v.x<0),"Coal flakes travel back from the exposed face")
  check(g.deep.messages.back().text=="%d %s · E to lift" % [coal.units,HoldData.ITEMS.coal.name],"The break caption names the loose coal and the pickup control")
+ # Crew production shares this overlay and has no pickup record.
+ g.deep.messages.append({"p":g.player+Vector2(-160,-28),"text":"Crew +2 Stone","life":1.2})
  await snap("coal-face-release")
  var bay_mason=HoldFirstShift.actors(g).filter(func(actor):return actor.role=="mason")
  check(bay_mason.size()==1 and bay_mason[0].p.distance_to(HoldMineEntrance.inside_arrival(w))>55,"Crew bench leaves the arriving Dwarf a clear silhouette")

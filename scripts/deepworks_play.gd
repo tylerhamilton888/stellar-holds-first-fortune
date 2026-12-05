@@ -785,7 +785,7 @@ func draw():
   elif int(s.get("kind",2))==1:g.draw_circle(s.p,s.size*1.8,Color(tint,.24*clampf(s.life*4,0,1)))
   else:g.draw_colored_polygon(PackedVector2Array([s.p,s.p+Vector2(s.size,-s.size*.6),s.p+Vector2(s.size*1.2,s.size*.5),s.p+Vector2(-s.size*.3,s.size*.4)]),tint)
  for m in messages:
-  if m.loose and not g.handworks.data().loose.any(func(raw):return raw.id==m.raw_id):continue
+  if m.get("raw_id",-1)>=0 and not g.handworks.data().loose.any(func(raw):return raw.id==m.raw_id):continue
   var label_pos:Vector2=m.p
   if absf(label_pos.x-g.player.x)<110:label_pos.y=minf(label_pos.y,g.player.y-64)
   A.text(g,label_pos,m.text,13,Color(1,.88,.62,minf(1,m.life)))
