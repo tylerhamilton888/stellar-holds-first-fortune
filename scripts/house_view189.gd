@@ -106,6 +106,7 @@ func use(k:String)->bool:
  var d:Vector2i=group.portals[k]
  var target=h.center(h.coords(k)+(d if leaving else -d))
  if not h.s.walkable(target):g.notify("Clear the doorway landing before passing through.");return true
+ h.s.arrival_left=0
  g.player=target;g.velocity=Vector2.ZERO;g.walking_pose=false;h.s.cancel_placement()
  cooldown=.6;g.camera=h.s.camera_target();g.sound.effect("door",-16)
  g.begin_transition("YOUR HOUSEHOLD GROUNDS" if leaving else "UNDER YOUR OWN ROOF")

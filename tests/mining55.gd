@@ -3,6 +3,10 @@ extends "res://tests/support/game_fixture.gd"
 # window cannot redirect the swing while the viewport is being captured.
 class ReplayGame extends "res://scripts/main.gd":
  var replay_aim=Vector2.INF
+ func _ready():
+  super._ready()
+  # Recorded input owns this window. Desktop focus changes must not pause it.
+  get_window().focus_exited.disconnect(pause_for_focus_loss)
  func world_mouse()->Vector2:
   return super.world_mouse() if replay_aim==Vector2.INF else replay_aim
 
@@ -31,6 +35,16 @@ func run():
  check(w.at(c)==2 and not w.layer().damage.has(Deepworks.key(c)),"Authored anticipation precedes rock contact")
  await snap("01-anticipation");await frames(12)
  check(w.at(c)==2 and float(w.layer().damage.get(Deepworks.key(c),0))>0,"First planted contact scores solid rock")
+ var aim=g.player.direction_to(g.deep.contact)
+ var blade=g.player+Vector2(0,12)+HoldWholeFrames.tool_tip(g.state.appearance,aim,"mine_pick",.60)
+ check(g.deep.impact_point.distance_to(blade)<2 and Deepworks.cell(g.deep.impact_point)==c,"Chips start where the painted steel enters the selected face")
+ for gender in 2:
+  for sculpt in 7:
+   var look=HoldAppearance.normalized({"gender":gender,"sculpt":sculpt})
+   var hit=HoldWholeFrames.descriptor(look,Vector2.RIGHT,false,0,"mine_pick",.6)
+   var recoil=HoldWholeFrames.descriptor(look,Vector2.RIGHT,false,0,"mine_pick",.85)
+   var left=HoldWholeFrames.descriptor(look,Vector2.LEFT,true,.15,"player_carry_coal",1)
+   check(hit.index==0 and recoil.index==1 and hit.sheet==recoil.sheet and hit.sheet.ends_with("-contact") and left.index>=2 and left.sheet==hit.sheet,"Registered impact, extraction and near shoulder for "+str([gender,sculpt]))
  await snap("02-score");await frames(76)
  check(w.at(c)==2 and float(w.layer().damage.get(Deepworks.key(c),0))>=2,"Solid face survives multiple deliberate contacts")
  await snap("03-fracture");await frames(60)
@@ -57,6 +71,12 @@ func run():
  check(raw.kind=="stone" and HoldHandworks.raw_item(raw)=="iron_ore" and int(raw.units)==expected,"Ore is a typed rock load, with original recipe item and exact yield")
  g.player=Deepworks.center(c);key(KEY_E);await frames(24);await snap("05-carry-ore")
  check(h.data().carry.size()==1 and h.data().carry[0].id==raw_id,"E lifts the actual ore record")
+ h.load_heading=Vector2.RIGHT
+ var departure=g.player
+ Input.action_press("left");await frames(6)
+ check(g.player.x<departure.x and h.carry_direction(Vector2.LEFT)==Vector2.DOWN,"Loaded pivot passes through the front planting pose while input moves immediately")
+ await frames(12);Input.action_release("left")
+ check(h.carry_direction(Vector2.RIGHT).x<-.99 and h.data().carry[0].id==raw_id,"The near shoulder secures the same load after turning left")
  for y in range(7,15):
   for x in range(14,24):w.set_cell(Vector2i(x,y),0)
  for item in ["wood","stone","iron","coal"]:g.state.add(item,100)

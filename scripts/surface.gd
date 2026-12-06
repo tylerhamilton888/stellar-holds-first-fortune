@@ -24,6 +24,11 @@ const FOOT_RADIUS=10.0
 var moving_furnishing:Dictionary={}
 var placing=""
 var direction=Vector2.DOWN
+const ARRIVAL_DURATION=.16
+var arrival_left=0.0
+var arrival_start=Vector2.DOWN
+var arrival_look=Vector2.DOWN
+var arrival_gait=0.0
 var foot=0.0
 var cut_clock=0.0
 var cut_target=-1
@@ -117,6 +122,7 @@ func spawn(id:String)->Vector2:
  if id.begins_with("room:") or id.begins_with("home:"):return Vector2(480,550)
  return {"hearthward":Vector2(1100,570),"crownward":Vector2(180,880),"forgeward":Vector2(1700,880),"trail":Vector2(245,690),"pinewood":Vector2(260,650),"greenfields":Vector2(940,285),"claim":Vector2(300,760)}.get(id,Vector2(480,600))
 func enter(id:String,at:Vector2=Vector2.INF):
+ arrival_left=0
  bank_time = 0;bank_job = ""
  g.invasion_work131=false
  HoldClaim127.cancel(g)
@@ -468,10 +474,40 @@ func tick_bank_work(dt: float) -> bool:
   bank_contact = true
   if CartBank.apply(g, bank_strip, bank_job) and bank_job == "alder" and int(CartBank.data(g).alder) == 0: bank_fall = 0.82
  return true
+# Resolve the landmark once, on release. The doorway comes from editable house tiles.
+func arrival_target()->Vector2:
+ if area=="claim" and house.level()==0:
+  for group in house.view.groups():
+   for door in group.portals:
+    var tile=house.coords(door)
+    var threshold=house.center(tile)
+    var outside=house.center(tile+group.portals[door])
+    if g.player.distance_to(outside)<40 and not group.body.has(house.key(house.cell(g.player))):
+     return threshold
+ elif HoldForge147.active(g):
+  var near=nearest()
+  match near.get("action",""):
+   "talk:borin":return HoldForge147.BORIN
+   "forge147:smelt":return HoldForge147.forge_position(g)
+ return Vector2.INF
+
+func settle_step(dt:float,released:bool):
+ if released:
+  var target=arrival_target()
+  if target==Vector2.INF or target.is_equal_approx(g.player):return
+  arrival_start=direction;arrival_look=g.player.direction_to(target)
+  arrival_gait=g.gait_clock;arrival_left=ARRIVAL_DURATION
+ if arrival_left<=0:return
+ arrival_left=maxf(0,arrival_left-dt)
+ var progress=smoothstep(0,1,1-arrival_left/ARRIVAL_DURATION)
+ direction=arrival_start.rotated(arrival_start.angle_to(arrival_look)*progress)
+
 func move(dt:float):
  if tick_bank_work(dt): return
  if g.handworks.approaching or g.fieldwork.moving:return
  var input=Input.get_vector("left","right","up","down")
+ var was_walking:bool=g.walking_pose
+ if input!=Vector2.ZERO:arrival_left=0
  if input!=Vector2.ZERO and not (g.fight.enabled() and g.combat.armed):direction=input
  if rest_time>0:
   if input!=Vector2.ZERO:rest_time=0;rest_approach=Vector2.INF;g.notify("Back on your feet.")
@@ -507,6 +543,9 @@ func move(dt:float):
  if g.walking_pose:
   if not (g.fight.enabled() and g.combat.armed):direction=(g.player-before).normalized()
   HoldDrawnLocomotion.advance(g,g.player.distance_to(before),"wood" if room() else "stone")
+ if (was_walking or arrival_left>0) and input==Vector2.ZERO and not g.combat.armed and placing=="" and not is_instance_valid(g.opening_scene) and not g.handworks.busy_hands():
+  settle_step(dt,was_walking and not g.walking_pose)
+ g.handworks.turn_load(dt,direction)
  if area=="claim" and (HoldEstateCellar.moved(g,before) or house.walk_stair(before)):return
  if HoldWorldZones.ward(area):
   if world.service_stair(before):return
@@ -1015,7 +1054,8 @@ func actor(p:Vector2,profile:Dictionary,walking:bool,face:int,time:float):
   elif house.impact>0:animation="hammer"
   elif g.handworks.working:
    var station=g.handworks.facility();animation="saw" if not station.is_empty() and station.kind=="saw" else "hammer"
-  elif g.handworks.carry_action()!="":animation=g.handworks.carry_action();action=g.handworks.carry_phase()
+  elif g.handworks.carry_action()!="":
+   animation=g.handworks.drawn_carry();action=g.handworks.carry_phase();aim=g.handworks.carry_direction(aim)
   elif g.handworks.pushing():animation="push"
  if is_player and g.fieldwork.action!="":animation="" if g.fieldwork.moving else g.fieldwork.action;action=g.fieldwork.animation_phase();aim=direction
  if is_player and g.claim_work127>=0 and Input.is_action_pressed("interact"):animation="hammer";action=fmod(g.claim_time127,.42)/.42;aim=Vector2.UP
@@ -1030,6 +1070,12 @@ func actor(p:Vector2,profile:Dictionary,walking:bool,face:int,time:float):
    if absf(aim.y) > 0.52:
     aim = Vector2.DOWN if aim.y > 0 else Vector2.UP
     animation = "";p += aim * 2
+ if is_player and arrival_left>0 and not walking and HoldWholeFrames.Stride.GROUPS.has(animation):
+  # Finish the half-step on the next painted contact, anchored at the stopped sole.
+  var half_step=HoldWholeFrames.CYCLE*.5
+  var plant=ceilf(arrival_gait/half_step)*half_step
+  time=lerpf(arrival_gait,plant,1-arrival_left/ARRIVAL_DURATION)
+  walking=true
  HoldDrawnAnimation.paint(g,p-cam,look,aim,walking,time,.85,-cam,animation,maxf(0,action))
  g.draw_set_transform(-cam)
  if is_player:

@@ -30,6 +30,7 @@ var target=Vector2i(-1,-1)
 var strike_left=0.0
 var struck=false
 var contact_hold=0.0
+var impact_point=Vector2.ZERO
 var reveal_clock=0.0
 var sparks:Array=[]
 var messages:Array=[]
@@ -228,6 +229,7 @@ func move(dt:float):
  if arrival_up_held and world.depth()==0 and absf(g.player.x-HoldMineEntrance.inside_position(world).x)<34:g.player.y=maxf(HoldMineEntrance.inside_position(world).y+40,g.player.y)
  g.grounded=true;g.walking_pose=g.player.distance_to(old)>.01
  if absf(axis.x)>.05:g.face=1 if axis.x>0 else -1
+ g.handworks.turn_load(dt,g.surface.direction)
  if g.walking_pose:
   HoldDrawnLocomotion.advance(g,g.player.distance_to(old),"stone")
  if HoldMineEntrance.inside_crossed(world,old,g.player):
@@ -314,6 +316,14 @@ func hit(c:Vector2i,thermal:bool=false):
  if result.is_empty():return
  if result.has("blocked"):g.notify(HoldToolCapabilities.basalt_hint(g.state));return
  HoldWorkEnergy.spend(g.state,.08)
+ impact_point=contact
+ if not thermal and g.tool==0:
+  # The exposed face has depth. Mark the facet touched by the painted steel.
+  var aim=(contact-g.player).normalized()
+  var tip=g.player+Vector2(0,12)+HoldWholeFrames.tool_tip(g.state.appearance,aim,"mine_pick",.6)
+  var center=Deepworks.center(c)
+  var half_tile=Vector2.ONE*(Deepworks.TILE*.5-1)
+  impact_point=tip.clamp(center-half_tile,center+half_tile)
  g.sound.impact(result.kind,result.broken);pulse=.18 if result.broken else .14;contact_hold=.09 if result.broken else .055
  var color=ore_color(result.kind) if result.kind in [3,4,5,6] else color(result.kind,world.depth()).lightened(.25)
  var outward=Deepworks.center(c).direction_to(g.player)
@@ -321,7 +331,7 @@ func hit(c:Vector2i,thermal:bool=false):
  for i in (15 if result.broken else 7):
   var velocity=outward.rotated(randf_range(-1.2,1.2))*randf_range(30,140)
   var tint=Color("444957").lightened(randf_range(0,.18)) if result.kind==5 else color
-  sparks.append({"p":contact,"v":velocity,"life":randf_range(.15,.5),"color":tint,"kind":result.kind,"size":randf_range(2,5)})
+  sparks.append({"p":impact_point,"v":velocity,"life":randf_range(.15,.5),"color":tint,"kind":result.kind,"size":randf_range(2,5)})
  if result.broken:
   recover_face(c,result,thermal)
   if not thermal and mining_method=="hammer" and work.section:
@@ -744,7 +754,7 @@ func draw():
    var pose=g.handworks.work_pose()+Vector2(0,12+elevation)
    var facing_dir=(contact-p).normalized() if strike_left>0 else g.surface.direction
    var action=1-strike_left/swing_duration if strike_left>0 else 0.0
-   var animation=["pick","shovel","axe","hammer"][g.tool] if strike_left>0 else ""
+   var animation=["mine_pick","shovel","axe","hammer"][g.tool] if strike_left>0 else ""
    if g.handworks.working:
     var station=g.handworks.facility()
     if not station.is_empty() and not station.job.is_empty():
@@ -753,7 +763,8 @@ func draw():
     elif not g.handworks.field_raw.is_empty():
      facing_dir=Vector2(1,.45);action=fmod(float(g.handworks.field_raw.dressing),.7)/.7;animation="hammer"
      g.handworks.raw_sprite(g.handworks.field_raw,pose+Vector2(24,1),30)
-   elif g.handworks.carry_action()!="":animation=g.handworks.carry_action();action=g.handworks.carry_phase()
+   elif g.handworks.carry_action()!="":
+    animation=g.handworks.drawn_carry();action=g.handworks.carry_phase();facing_dir=g.handworks.carry_direction(facing_dir)
    elif g.handworks.pushing():animation="push"
    if animation=="" or (strike_left>0 and g.mining_gun.selected):animation=g.hotbar.pose()
    HoldDrawnAnimation.paint(g,pose+offset,profile,facing_dir,g.walking_pose and strike_left<=0,g.gait_clock,1.0,offset,animation,action)
@@ -789,7 +800,7 @@ func draw():
   var label_pos:Vector2=m.p
   if absf(label_pos.x-g.player.x)<110:label_pos.y=minf(label_pos.y,g.player.y-64)
   A.text(g,label_pos,m.text,13,Color(1,.88,.62,minf(1,m.life)))
- if pulse>0:g.draw_arc(contact,4+(1-pulse/.14)*17,0,TAU,12,Color(1,.9,.7,pulse*5),2)
+ if pulse>0:g.draw_arc(impact_point,4+(1-pulse/.14)*17,0,TAU,12,Color(1,.9,.7,pulse*5),2)
  g.draw_set_transform(Vector2.ZERO);A.draw_offset=Vector2.ZERO
  if not g.ui.visible or g.opening_scene is HoldQuestScene181:return
  g.draw_rect(Rect2(0,0,960,74),Color("0e202c"));g.draw_line(Vector2(24,73),Vector2(936,73),Color("63756c"))

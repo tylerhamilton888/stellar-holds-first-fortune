@@ -30,6 +30,7 @@ var blocked_id = ""
 var last_beat = -1
 var lift = 0.0
 var setting_down: Dictionary = {}
+var load_heading := Vector2.ZERO
 var field_raw: Dictionary = {}
 var textures = {}
 func _init(game): g = game;workshop=Workshop.new(game,self)
@@ -527,6 +528,29 @@ func carry_action() -> String:
 	if cargo.is_empty(): return ("lift_coal" if raw_item(setting_down)=="coal" else "lift_" + str(setting_down.kind)) if not setting_down.is_empty() else ""
 	if cargo.size() > 1: return "double_" + (cargo[0].kind if cargo[0].kind == cargo[1].kind else "mixed")
 	return ("lift_" if lift > 0 else "carry_") + ("coal" if raw_item(cargo[0])=="coal" else str(cargo[0].kind))
+# A loaded dwarf plants and pivots while input continues moving the player.
+func turn_load(dt: float, direction: Vector2):
+	var cargo: Array = data().carry
+	if cargo.size() != 1 or cargo[0].kind != "stone":
+		load_heading = Vector2.ZERO
+		return
+	if direction.is_zero_approx(): return
+	if load_heading.is_zero_approx() or lift > 0:
+		load_heading = direction.normalized()
+		return
+	var angle = load_heading.angle_to(direction)
+	if absf(angle) > PI - 0.001: angle = PI if load_heading.x >= 0 else -PI
+	load_heading = load_heading.rotated(clampf(angle, -dt * PI / .22, dt * PI / .22)).normalized()
+
+func drawn_carry() -> String:
+	var action = carry_action()
+	return "player_" + action if action in ["carry_stone", "carry_coal"] else action
+
+func carry_direction(fallback: Vector2) -> Vector2:
+	if load_heading.is_zero_approx() or carry_action() not in ["carry_stone", "carry_coal"]: return fallback
+	if absf(load_heading.x) < .58: return Vector2.DOWN if load_heading.y > 0 else Vector2.UP
+	return load_heading
+
 func carry_phase() -> float: return clampf(lift / 0.35 if not setting_down.is_empty() else 1 - lift / 0.35, 0, 1)
 func carried(p: Vector2):
 	if not pushing(): return
