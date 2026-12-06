@@ -1,8 +1,8 @@
 ## Next build · Stonebridge at work
 
-The player pulls the pick back out of the struck facet and braces a shoulder load through a turn. The last step beside Borin, his hearth, or a cottage door settles toward the interaction. [Before and after at gameplay scale](stonebridge-playtest/player-contact.mp4)
+The pick pulls free, the coal stays shouldered through turns, and the dwarf plants the last step at Borin’s forge and the cottage. [Gameplay comparison](stonebridge-playtest/player-contact.mp4)
 
-Borin pumps painted bellows and warms his hands as the coals brighten. In Old Workings, the miner lifts the same coal that falls from the seam. The cottage steps meet the worn path. Timber bridges have layered rails, mine equipment has fitted shadows, and cart ruts follow Pinewood’s haul roads.
+Borin works the bellows. The mine’s loose coal, cottage path, bridge rails, equipment shadows and Pinewood ruts now meet the ground.
 
 ## 0.125.4 · Player walking animation
 
