@@ -1,6 +1,6 @@
 # The Stellar Holds: The First Fortune
 
-**Stonebridge · 0.125.4.** Stand for Thane and meet Skarrin. Your first quest takes you out of the bunkhouse to inspect Borin’s cold hearth. Old Stonewright’s Rise is yours to visit along the east road. Open the project in Godot 4.4.1 and run the main scene for the campaign. Open the pack with **I** or the journal with **J**.
+**Stonebridge · 0.125.4.** Stand for Thane and meet Skarrin. Ask Ivar about Borin’s cold forge, your family cottage across the east bridge, or a paid stone shift in the Old Workings. You can also walk out and explore. The journal keeps all three leads. Open the project in Godot 4.4.1 and run the main scene for the campaign. Open the pack with **I** or the journal with **J**.
 
 [Inventory](docs/stonebridge-menus/pack.jpg) · [Crafting recipes](docs/stonebridge-menus/recipes.jpg) · [Walking poses](docs/stonebridge-playtest/walk.webp) · [Ledger and treeline changes](docs/CURRENT_STATUS.md)
 
@@ -16,7 +16,7 @@ Choose **New Game** and an empty fortune slot for the current opening, or **Load
 
 ## Current chapter
 
-The campaign opens in Stonebridge for the contest for Thane. Meet Skarrin and Ivar, then take on your first town project at the communal forge. Ivar can also show you the way to your holding. The pack, equipment book and workshop menus show what you carry, what you can make and which materials you need.
+The campaign opens in Stonebridge for the contest for Thane. Meet Skarrin and Ivar, then choose your own first morning. Ivar can walk you to your holding, point you to the forge, or explain how to earn twenty crowns at the western stonebreaker. The pack, equipment book and workshop menus show what you carry, what you can make and which materials you need.
 
 Version 0.124.0 gives editable cottages coherent stone-and-slate architecture and explicit **E** entry into their actual connected rooms. Existing layouts, belongings, stairs and crew routes are preserved. See [cottage review](docs/COTTAGE189.md) and [verified delivery](docs/CURRENT_STATUS.md).
 

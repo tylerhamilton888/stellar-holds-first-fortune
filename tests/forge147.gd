@@ -4,6 +4,7 @@ func run():
  g=load("res://main.tscn").instantiate();root.add_child(g);g.set_process(false);g.skip_arrival=true;g.start_game(false);settle()
  HoldFirstVisit99.begin(g);settle();HoldFirstVisit99.data(g.state).rewarded=true
  var s=g.state;var room=HoldFrontier103.room(s,"forge")
+ g.open_panel("commission");button("Track Borin");g.close_panel()
  var exit_marker=HoldFirstVisit99.forge_marker(g)
  at(exit_marker.p+Vector2(0,2))
  check(g.surface.roads.moved(exit_marker.p-Vector2(0,2),1.0) and g.surface.area=="trail","Walk through the marked bunkhouse exit")

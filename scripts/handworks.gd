@@ -270,7 +270,7 @@ func input(e: InputEvent) -> bool:
 			var f = facility(); var raw = closest(data().loose, 65)
 			if e.shift_pressed and g.zone == "mine" and f.is_empty() and ( not raw.is_empty() or not data().carry.is_empty()): return true
 			if not raw.is_empty() and not e.shift_pressed and data().carry.size() < capacity() and (f.is_empty() or g.player.distance_to(pos(raw)) + 15 < g.player.distance_to(pos(f))):
-				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");g.save_game();return true
+				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");begin_stone_shift(raw);g.save_game();return true
 			if not f.is_empty():
 				if f.get("owner", "") == "hold": g.notify("Hold crew equipment and materials. The western loan benches are available for your work.");return true
 				if vehicle(f):
@@ -284,13 +284,17 @@ func input(e: InputEvent) -> bool:
 				g.save_game();return true
 			if not raw.is_empty():
 				if data().carry.size() >= capacity(): g.notify("Shoulders full. Q sets one down; E deposits at a rack.");return true
-				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");g.sound.effect("stone_0", -18);g.save_game();return true
+				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");begin_stone_shift(raw);g.sound.effect("stone_0", -18);g.save_game();return true
 	if e is InputEventMouseButton and e.pressed and placing != "":
 		if e.button_index == MOUSE_BUTTON_RIGHT: placing = "";return true
 		if e.button_index == MOUSE_BUTTON_LEFT and not g.hotbar.over():
 			if build(placing, g.world_mouse()): placing = ""
 			return true
 	return false
+func begin_stone_shift(raw: Dictionary):
+	if HoldFirstShift.active(g) and HoldFirstVisit99.data(g.state).get("morning_choice",false) and raw_item(raw)=="stone":
+		HoldFirstShift.data(g).accepted=true
+
 func begin(f: Dictionary) -> bool:
 	if f.get("owner", "") == "hold" or not local(f) or f.kind not in ["breaker", "saw"]: return false
 
@@ -373,6 +377,8 @@ func update(dt: float):
 	if raw.kind == "log":
 		HoldDisciplines.data(g.state);data().skills.forester = int(data().skills.forester) + 1;HoldDisciplines.award(g.state, "woodworking")
 	else: award("mason")
+	if item=="stone" and HoldFirstShift.active(g) and HoldFirstVisit99.data(g.state).get("morning_choice",false):
+		HoldFirstVisit99.data(g.state).stone_finished=true
 	collect_output(f)
 	d.facts.process = true;HoldFirstShift.event(g, "process")
 	g.sound.effect("build", -20);g.save_game()

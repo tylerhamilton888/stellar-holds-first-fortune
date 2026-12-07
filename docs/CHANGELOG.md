@@ -1,8 +1,6 @@
 ## Next build · Stonebridge at work
 
-The pick pulls free, the coal stays shouldered through turns, and the dwarf plants the last step at Borin’s forge and the cottage. [Gameplay comparison](stonebridge-playtest/player-contact.mp4)
-
-Borin works the bellows. The mine’s loose coal, cottage path, bridge rails, equipment shadows and Pinewood ruts now meet the ground.
+Choose Borin’s forge, your family cottage or paid stone work on your first morning. Ivar and J keep all three leads available. The forge bellows, mine, cottage path, bridges and Pinewood roads have new art. [Player animation comparison](stonebridge-playtest/player-contact.mp4)
 
 ## 0.125.4 · Player walking animation
 

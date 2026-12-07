@@ -37,6 +37,7 @@ static func draw_private_door(w,x:float=720):
  w.g.draw_texture_rect_region(texture,Rect2(x-40,205,80,85),Rect2(Vector2(2,1)*unit,unit))
 
 static func speak(g,index:int):
+ g.remove_meta("morning_topic")
  g.lodge_talker=clampi(index,0,2)
  g.remove_meta("lodge_memorial_reply")
  if index==0:HoldFirstVisit99.meet_ivar(g)
@@ -75,6 +76,8 @@ static func panel(g):
  if HoldFrontier103.family(g.state) and not bool(g.get_meta("lodge_memorial_reply",false)):
   var home_line=household_greeting(g,index)
   if home_line!="":text=home_line
+ if index==0 and HoldFrontier103.family(g.state) and not HoldFrontier103.data(g.state).permit and int(HoldAncestralClaim.data(g.state).stage)==0:
+  morning_talk(g,text);return
  g.label(g.panel_body,text,19,Color("f2e7d2"))
  if index==0:HoldFrontier103.rise_card(g)
  if index==0 and HoldFrontier103.active(g.state):g.button(g.panel_body,"Where should I go next?",func():g.open_panel("commission"))
@@ -84,6 +87,27 @@ static func panel(g):
    g.button(g.panel_body,"Whose names are on that stone?",func():g.set_meta("lodge_memorial_reply",true);g.refresh_panel();g.restore_menu.call_deferred(0,""))
   else:g.button(g.panel_body,"Back to our conversation",func():g.remove_meta("lodge_memorial_reply");g.refresh_panel();g.restore_menu.call_deferred(0,""))
  g.button(g.panel_body,"Thanks · back to the lodge",g.close_panel)
+
+static func morning_talk(g,greeting:String):
+ var s=g.state;var home=HoldFrontier103.data(s).home169
+ var topic=str(g.get_meta("morning_topic",""))
+ var line=greeting
+ match topic:
+  "homestead":line="Your cottage is east across the bridge, past the old loading stones. The bed and chest are yours." if home.visited else "Your parents paid for the cottage. Out the south door, east across the bridge, then along the masonry lane. I can show you."
+  "forge":line=HoldLedger137.forge_lead(s).hint
+  "basics":line=HoldFirstVisit99.shift_hint(g)
+ g.label(g.panel_body,line,18)
+ if topic!="":
+  var finished=(topic=="homestead" and home.visited) or (topic=="basics" and HoldFirstVisit99.data(s).rewarded) or (topic=="forge" and HoldLedger137.complete(s,"forge"))
+  if not finished:
+   g.button(g.panel_body,"Track these directions",func():HoldFirstVisit99.focus(g,topic);g.close_panel())
+  if topic=="homestead":HoldFrontier103.rise_card(g)
+  g.button(g.panel_body,"Ask about something else",func():g.remove_meta("morning_topic");g.refresh_panel())
+ else:
+  for pair in [["homestead","Where’s my cottage?"],["forge","How’s Borin’s forge?"],["basics","What did my shift pay?" if HoldFirstVisit99.data(s).rewarded else "Where could I earn some coin?"]]:
+   g.button(g.panel_body,pair[1],func():g.set_meta("morning_topic",pair[0]);g.refresh_panel())
+  g.button(g.panel_body,"Ask about the shift book",func():g.open_panel("frontier103"))
+  g.button(g.panel_body,"I’ll have a look around",g.close_panel)
 
 static func household_greeting(g,index:int)->String:
  var s=g.state;var d=HoldFrontier103.data(s)
@@ -100,5 +124,7 @@ static func household_greeting(g,index:int)->String:
   return ["Ivar taps the closed book. 'Your household is entered. People know your name now. How are you finding the place?'","Rurik moves his elbows off the table. 'Saw your name in the book. Pull up a chair; you're no stranger here.'","Sigrid smiles. 'Ivar has your household in the records. He looked pleased about it, though he'd never admit the book could please him.'"][index]
  if index!=0:return ""
  if HoldFirstVisit99.data(s).get("rewarded",false):return "'Your first pay is counted. Put it toward something useful at home—or keep it for a rainy day. How are you settling in?'"
+ if not d.home169.visited and not d.home169.introduced and not HoldLedger137.data(s).inspected and not HoldLedger137.complete(s,"forge"):
+  return "‘Your cottage is across the east bridge. Borin’s hearth has gone cold, and the Old Workings has a paid shift going. What takes your fancy?’"
  if not d.home169.visited and not d.home169.introduced:return "Ivar sets down his cup. 'Your parents wrote ahead. Old Stonewright’s Rise is yours, paid in full. East across the bridge. A little weathered, but you could make something of it. Shall I show you?'"
  return "Ivar warms his hands around his cup. 'Found your way to the Rise, then? Old Stonewright always said a house ought to leave you room for a bigger table. No hurry to fill it.'" if d.home169.visited else "'The Rise is waiting when you're ready. East across the bridge; follow the masonry lane to the cottage. I'll show you if you'd rather have company.'"
