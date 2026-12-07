@@ -2,7 +2,7 @@
 
 Extract the complete Windows ZIP into a folder and open the game executable. Choose New Game, an empty slot and a dwarf. Use Load Game for an existing Stonebridge Campaign save.
 
-In the next source build, finish the welcome to talk with Ivar or skip it and explore. WASD moves, E interacts and J opens the journal. Asking about a lead explains it. Tracking adds directions; you can switch at any time.
+In the next source build, finish the welcome to talk with Ivar or skip it and explore. WASD moves, E interacts and J opens the journal. Asking about a lead explains it. Tracking adds directions. You can switch at any time. [View the opening journal at gameplay resolution](stonebridge-playtest/first-morning-journal.png).
 
 - **Borin’s forge.** Leave the bunkhouse by the south door, head east on the main street and inspect the hearth inside. Get eight coal from Old Workings or the watch stores. Deliver any amount at the town Ledger and return to Borin for the first firing.
 - **Old Stonewright’s Rise.** Your parents’ letter confirms the cottage is yours. Ask Ivar to show you, or cross the east bridge and follow the masonry lane. Seeing the cottage completes the visit. E opens its door. Inside you can use the bed and chest or place a bedside lantern through O.

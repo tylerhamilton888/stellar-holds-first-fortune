@@ -275,7 +275,7 @@ static func frontier_journal(g):
 
 static func family_lead(g)->Dictionary:
  var s=g.state;var q=data(s);var home=HoldFrontier103.data(s).home169
- if q.focus=="free":return {"title":"Your morning in Stonebridge","art":"wood","hint":"Choose something to track or head out through the south door and explore.","goal":""}
+ if q.focus=="free":return {"title":"Your morning in Stonebridge","art":"wood","hint":"Help Borin relight the forge, see the cottage your parents bought, or earn 20 crowns at the Old Workings. You can explore and choose later.","goal":""}
  if q.focus=="forge":
   var lead=HoldLedger137.forge_lead(s)
   if not HoldLedger137.data(s).inspected and not HoldLedger137.complete(s,"forge") and g.zone!="mine":
@@ -297,8 +297,10 @@ static func family_lead(g)->Dictionary:
  return {"title":"A place to make your own","art":"wood","hint":"The cottage is yours. O opens your plans for furniture, lighting and storage. The road back to Stonebridge is there whenever you want company or paid work.","goal":"Old Stonewright's Rise · O: building plans · J: choose an ambition"}
 static func shift_hint(g)->String:
  if data(g.state).rewarded:return "Your 20 crowns and supplies have been paid."
- var directions="Leave by the south bunkhouse door and take the north path to Old Workings. "
- if g.zone=="mine" and g.state.active_site=="hold":directions=""
+ var directions="Take the north path from Stonebridge to Old Workings. "
+ if g.surface.area==HoldFrontier103.lodge(g.state):directions="Out the south bunkhouse door, then north to Old Workings. "
+ if g.zone=="mine" and g.state.active_site=="hold":
+  return TASKS[mini(step(g.state),4)][1]+" The western stonebreaker pays 20 crowns, 4 wood, 4 stone, 3 iron and 2 coal."
  var status="Your stone shift is underway. " if HoldFirstShift.data(g).get("accepted",false) else ""
  return status+directions+"Walk the entrance bay and check your pack (I). Use the pick on ordinary stone by the west wall, then lift the loose stone with E. Deposit it at the western rack with E, then hold E at the western stonebreaker. Finishing the work pays 20 crowns, 4 wood, 4 stone, 3 iron and 2 coal at the bench."
 
@@ -342,13 +344,14 @@ static func family_card(g):
   g.label(g.panel_body,HoldLedger137.coal_summary(g.state),15)
  var s=g.state
  var home=HoldFrontier103.data(s).home169
+ var tracks=g.row(g.panel_body)
+ if not HoldLedger137.complete(s,"forge"):g.small_button(tracks,"Track Borin’s forge",func():focus(g,"forge"))
+ if not home.visited:g.small_button(tracks,"Track the cottage visit",func():focus(g,"homestead"))
+ if not q.rewarded:g.small_button(tracks,"Track the paid first shift",func():focus(g,"basics"))
  var forge=HoldLedger137.forge_lead(s)
  if q.focus!="forge":g.label(g.panel_body,forge.title+" · "+forge.hint,15)
- if not HoldLedger137.complete(s,"forge"):g.small_button(g.panel_body,"Track Borin’s forge",func():focus(g,"forge"))
  g.label(g.panel_body,"You have visited your cottage. The bed and chest are yours." if home.visited else "Your parents bought Old Stonewright’s Rise for you. Cross the east bridge and follow the masonry lane to your cottage.",15)
- if not home.visited:g.small_button(g.panel_body,"Track the cottage visit",func():focus(g,"homestead"))
  if q.focus!="basics":g.label(g.panel_body,shift_hint(g),15)
- if not q.rewarded:g.small_button(g.panel_body,"Track the paid first shift",func():focus(g,"basics"))
  if q.focus!="free":g.small_button(g.panel_body,"Explore without tracking",func():focus(g,"free"))
  HoldFrontier103.letter(g)
  g.small_button(g.panel_body,"Town services",func():g.open_panel("frontier103"))

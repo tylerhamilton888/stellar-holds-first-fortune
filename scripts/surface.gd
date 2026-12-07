@@ -188,7 +188,7 @@ func points()->Array:
  if area in ["hearthward","crownward","forgeward"]:
   result=world.points()
  elif area=="trail":
-  result=[spot(220,690,"Keldrath's gate","hearthward"),spot(950,300,"Old Workings · enter mine","mine"),spot(roads.pinewood_exit().x,roads.pinewood_exit().y-5,"Pinewood trail","pinewood"),spot(1650,700,"Your claim" if g.state.claim_id!="" else "Unclaimed mountain · charter required","claim")]
+  result=[spot(220,690,"Keldrath's gate","hearthward"),spot(950,300,"Old Workings · enter mine","mine"),spot(roads.pinewood_exit().x,roads.pinewood_exit().y-5,"Pinewood trail","pinewood"),spot(roads.rise_gate().x,roads.rise_gate().y,"Your claim" if g.state.claim_id!="" else "Unclaimed mountain · charter required","claim")]
  elif area=="claim":
   result=[spot(180,790,"High Trail · Keldrath","trail"),spot(500,440,"Your home","home:"+g.state.claim_id),spot(1280,345,"Your Deepworks","mine"),spot(970,690,"Founding stones","camp"),spot(1370,760,"Workshop","room:forge"),spot(1650,840,"Launchyard","ship"),spot(740,780,"Homestead workbench","homestead")]
  elif area=="pinewood":result=[spot(180,650,"High Trail","trail")]

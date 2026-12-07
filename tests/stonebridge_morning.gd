@@ -84,6 +84,15 @@ func paid_shift()->bool:
  check(HoldFirstVisit99.data(s).rewarded and s.money==pay+20,"Stonebreaker pays exactly twenty crowns")
  return HoldFirstVisit99.data(s).rewarded
 
+func counter_button(item:String,buy:bool)->bool:
+ var before=g.state.count(item)
+ for label in g.panel_body.find_children("*","Label",true,false):
+  if not label.text.begins_with(HoldData.ITEMS[item].name+" · in pack "):continue
+  for option in label.get_parent().find_children("*","Button",true,false):
+   if option.text.contains("Buy · " if buy else "Sell · "):
+    option.pressed.emit();return g.state.count(item)==before+(1 if buy else -1)
+ return false
+
 func play(route:String)->bool:
  g.first_visit_pending=true;g.start_game(false);settle()
  var s=g.state;var q=HoldFirstVisit99.data(s)
@@ -93,13 +102,20 @@ func play(route:String)->bool:
   for beat in scene.lines.size():scene.age=1;scene.advance()
  await process_frame
  if route!="skip":
+  if route=="home":
+   await snap("ivar-choices")
+   key(KEY_ESCAPE);g.close_panel();key(KEY_J);await snap("journal-choices");g.close_panel();HoldWorkerLodge100.speak(g,0)
   button({"home":"Where’s my cottage","forge":"How’s Borin","pay":"Where could I earn"}[route])
   check(q.focus=="free" and not HoldFirstShift.data(g).accepted,"Asking Ivar leaves all three routes open")
   var buttons=g.panel.find_children("*","Button",true,false)
+  await process_frame
   if not buttons.is_empty():g.panel.find_children("*","ScrollContainer",true,false)[0].ensure_control_visible(buttons[-1])
   await snap("ivar-"+route)
   button("Track these directions")
  check(q.focus=={"home":"homestead","forge":"forge","pay":"basics","skip":"free"}[route],"Chosen guide at the south door")
+ var marker=HoldFirstVisit99.morning_marker(g)
+ if route=="skip":check(marker.is_empty() and g.goal().is_empty(),"Skipping leaves the HUD quiet")
+ else:check(marker.p==HoldRoomLayout.exit_point(g.surface.area),"Chosen marker leads to the actual bunkhouse door")
  if not door("trail"):return false
  if route in ["skip","pay"]:
   if not await paid_shift():return false
@@ -124,11 +140,13 @@ func play(route:String)->bool:
  key(KEY_E);button("Inspect the cold hearth");g.close_panel()
  if not door("trail") or not door(HoldFrontier103.room(s,"watch")) or not walk(Vector2(480,500)):return false
  # Buy the outstanding quantity through the provision counter at its real price.
+ key(KEY_E)
  var missing=8-s.count("coal")
  for i in maxi(0,missing):
   while s.money<s.price("coal",true) and s.count("wood")>0:
-   if not HoldFrontier103.transact(g,"trade","wood",false):break
-  if not HoldFrontier103.transact(g,"trade","coal",true):check(false,"Buy fuel from watch stores");return false
+   if not counter_button("wood",false):break
+  if not counter_button("coal",true):check(false,"Buy fuel from watch stores");return false
+ g.close_panel()
  if not door("trail") or not walk(HoldGreatClaim102.TOWN_ACCESS):return false
  key(KEY_E)
  button("Contribute 8")

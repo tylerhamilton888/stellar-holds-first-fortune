@@ -107,7 +107,7 @@ static func morning_talk(g,greeting:String):
   for pair in [["homestead","Where’s my cottage?"],["forge","How’s Borin’s forge?"],["basics","What did my shift pay?" if HoldFirstVisit99.data(s).rewarded else "Where could I earn some coin?"]]:
    g.button(g.panel_body,pair[1],func():g.set_meta("morning_topic",pair[0]);g.refresh_panel())
   g.button(g.panel_body,"Ask about the shift book",func():g.open_panel("frontier103"))
- g.button(g.panel_body,"I’ll have a look around",g.close_panel)
+  g.button(g.panel_body,"I’ll have a look around",g.close_panel)
 
 static func household_greeting(g,index:int)->String:
  var s=g.state;var d=HoldFrontier103.data(s)
@@ -124,5 +124,7 @@ static func household_greeting(g,index:int)->String:
   return ["Ivar taps the closed book. 'Your household is entered. People know your name now. How are you finding the place?'","Rurik moves his elbows off the table. 'Saw your name in the book. Pull up a chair; you're no stranger here.'","Sigrid smiles. 'Ivar has your household in the records. He looked pleased about it, though he'd never admit the book could please him.'"][index]
  if index!=0:return ""
  if HoldFirstVisit99.data(s).get("rewarded",false):return "'Your first pay is counted. Put it toward something useful at home—or keep it for a rainy day. How are you settling in?'"
+ if not d.home169.visited and not d.home169.introduced and not HoldLedger137.data(s).inspected and not HoldLedger137.complete(s,"forge"):
+  return "‘Your cottage is across the east bridge. Borin’s hearth has gone cold, and the Old Workings has a paid shift going. What takes your fancy?’"
  if not d.home169.visited and not d.home169.introduced:return "Ivar sets down his cup. 'Your parents wrote ahead. Old Stonewright’s Rise is yours, paid in full. East across the bridge. A little weathered, but you could make something of it. Shall I show you?'"
  return "Ivar warms his hands around his cup. 'Found your way to the Rise, then? Old Stonewright always said a house ought to leave you room for a bigger table. No hurry to fill it.'" if d.home169.visited else "'The Rise is waiting when you're ready. East across the bridge; follow the masonry lane to the cottage. I'll show you if you'd rather have company.'"
