@@ -2,9 +2,11 @@
 
 Extract the complete Windows ZIP into a folder and open the game executable. Choose New Game, an empty slot and a dwarf. Use Load Game for an existing Stonebridge Campaign save.
 
-Use WASD to walk and E to interact. Your first quest, **A hearth gone cold**, starts as soon as you finish or skip the welcome. Walk out through the south door of the bunkhouse. Head east along the street to the marked communal forge, walk inside, and press E at the cold hearth. Choose **Inspect the cold hearth**. Your journal now tracks the coal Borin needs. You can also ask Ivar to show you the Rise.
+In the next source build, finish the welcome to talk with Ivar or skip it and explore. WASD moves, E interacts and J opens the journal. Asking about a lead explains it. Tracking adds directions; you can switch at any time.
 
-[The first quest at the bunkhouse door](stonebridge-playtest/quest-exit.webp)
+- **Borin’s forge.** Leave the bunkhouse by the south door, head east on the main street and inspect the hearth inside. Get eight coal from Old Workings or the watch stores. Deliver any amount at the town Ledger and return to Borin for the first firing.
+- **Old Stonewright’s Rise.** Your parents’ letter confirms the cottage is yours. Ask Ivar to show you, or cross the east bridge and follow the masonry lane. Seeing the cottage completes the visit. E opens its door. Inside you can use the bed and chest or place a bedside lantern through O.
+- **Ivar’s paid shift.** Take the northern path into Old Workings. Walk the entrance bay, check your pack with I, mine ordinary stone and lift it with E. Use E at the western loan rack, then hold E at the stonebreaker. The bench pays 20 crowns and supplies when you finish. You can go straight there after skipping the welcome.
 
 Follow the west fork for the Ledger and the southeast fork for Pinewood. Press I for the pack, J for the journal or M for the Ledger. From the book in town, E opens the delivery page. When testing inventory, search for a material, switch between carried items and the catalogue, and pin a supply to a quick-bar slot. Escape closes the page.
 

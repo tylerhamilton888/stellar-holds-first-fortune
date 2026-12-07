@@ -35,7 +35,7 @@ func run():
  await passage("trail",Vector2(1540,875),"down","greenfields")
  at(Vector2(800,620));await snap("03-greenhearth")
  await passage("greenfields",Vector2(940,285),"up","trail")
- await passage("trail",Vector2(1730,700),"right","claim")
+ await passage("trail",g.surface.roads.rise_gate()-Vector2(50,0),"right","claim")
  await passage("claim",Vector2(150,790),"left","trail")
  await passage("trail",Vector2(510,565),"up","room:wayfarer")
  await snap("04-wayfarers-hearth")

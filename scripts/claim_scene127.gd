@@ -80,6 +80,7 @@ func locate(area:String,p:Vector2):
  game.player=p;game.transition_left=0;game.transition_shade.visible=false;game.walking_pose=false
 func locate_home():
  locate("claim",HoldFrontier103.HOME_DOOR)
+ HoldFrontier103.data(game.state).home169.visited=true
  if not game.surface.walkable(game.player):game.player=game.surface.spawn("claim")
 func show_line():
  age=0;cast.clear();duration=2.0;load_height=0
@@ -165,7 +166,7 @@ func finish():
  game.opening_scene=null;game.velocity=Vector2.ZERO;game.walking_pose=false;game.swing=0;game.mining_buffer=0;game.jump_buffer=0
  game.surface.roads.portal_cooldown=1.0;game.camera=game.surface.camera_target()
  for n in [game.hud,game.status,game.objectives,game.footer]:n.visible=true
- game.notify({"rise":"Your cottage · Step inside and press O to place a bedside lantern." if mode=="rise" and HoldFrontier103.cottage_needs_light(game.state) else "Old Stonewright’s Rise · O opens building plans · J tracks work in Stonebridge.","trial":"The public lift trial is ready. E at each marked fitting; J keeps the instructions.","verdict":"Claim won. Skarrin refused Master of Works. The western road to Keldrath is open.","journey":"Welcome to Keldrath. Explore all three wards, then present your invitation in the royal hall.","reception":"Royal reception complete. Explore at your pace; King's Gate leads home."}[mode])
+ game.notify({"rise":"Welcome home. Step inside for your bed and chest." if mode=="rise" and HoldFrontier103.cottage_needs_light(game.state) else "Old Stonewright’s Rise · O opens building plans · J tracks work in Stonebridge.","trial":"The public lift trial is ready. E at each marked fitting; J keeps the instructions.","verdict":"Claim won. Skarrin refused Master of Works. The western road to Keldrath is open.","journey":"Welcome to Keldrath. Explore all three wards, then present your invitation in the royal hall.","reception":"Royal reception complete. Explore at your pace; King's Gate leads home."}[mode])
  game.save_game();game.update_hud();game.queue_redraw();layer.queue_free()
 func objects()->Array:
  var out=[]

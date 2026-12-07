@@ -141,7 +141,7 @@ func enter(id:String,at:Vector2=Vector2.INF):
  world.speech="";rest_time=0
  remember();var old=area
  g.flush_pickups()
- if id=="claim" and HoldFrontier103.family(g.state):HoldFrontier103.data(g.state).home169.visited=true
+ if id=="claim" and HoldFrontier103.family(g.state) and not HoldFirstVisit99.data(g.state).get("morning_choice",false):HoldFrontier103.data(g.state).home169.visited=true
  var claim_site=id=="claim" or id.begins_with("home:") or (HoldBuildingPlans.owned_room(id) and architecture.record(HoldBuildingPlans.room_parts(id)[0]).get("area","")=="claim") or (id.begins_with("room:") and g.state.active_site=="claim" and old=="claim")
  g.state.switch_site("claim" if claim_site else "hold",g.geo)
  if id.begins_with("room:") or id.begins_with("home:"):
@@ -545,6 +545,8 @@ func move(dt:float):
   HoldDrawnLocomotion.advance(g,g.player.distance_to(before),"wood" if room() else "stone")
  if (was_walking or arrival_left>0) and input==Vector2.ZERO and not g.combat.armed and placing=="" and not is_instance_valid(g.opening_scene) and not g.handworks.busy_hands():
   settle_step(dt,was_walking and not g.walking_pose)
+ if area=="claim" and g.player.distance_to(HoldFrontier103.HOME_DOOR)<100 and HoldFrontier103.family(g.state) and not HoldFrontier103.data(g.state).home169.visited:
+  HoldFrontier103.data(g.state).home169.visited=true;g.save_game()
  g.handworks.turn_load(dt,direction)
  if area=="claim" and (HoldEstateCellar.moved(g,before) or house.walk_stair(before)):return
  if HoldWorldZones.ward(area):
@@ -799,7 +801,7 @@ func chop(dt:float):
 func hud():
  g.objectives.visible=false
  if HoldFirstVisit99.lodge_intro(g.state) and HoldFirstVisit99.data(g.state).get("guided",false) and g.panel_id=="":
-  g.objectives.text=HoldFirstVisit99.goal(g);g.objectives.visible=true
+  g.objectives.text=HoldFirstVisit99.goal(g);g.objectives.visible=g.objectives.text!=""
  if HoldInvasion131.eligible(g.state) and g.panel_id=="":g.objectives.text=HoldInvasion131.goal(g);g.objectives.visible=true
  g.hud.text=("THANE · " if HoldInvasion131.eligible(g.state) and HoldInvasion131.data(g.state).thane else "")+label().to_upper()+"   %d CROWNS" % g.state.money
  if g.panel_id=="":
@@ -998,7 +1000,7 @@ func draw_world():
   g.draw_style_box(world.stone_style(Color("19383c")),r)
   A.text(g,r.position+Vector2(6,15),"E",12,Color("ead4a0"))
  if g.ui.visible and g.panel_id=="" and placing=="":
-  var marker=HoldFirstVisit99.forge_marker(g)
+  var marker=HoldFirstVisit99.morning_marker(g)
   if not marker.is_empty():
    var target:Vector2=marker.p
    var anchor=(target-Vector2(0,marker.get("lift",40))).clamp(cam+Vector2(80,136),cam+Vector2(880,456))

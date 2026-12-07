@@ -33,7 +33,7 @@ static func begin(g):
  var q=HoldOnboarding.ensure(s)
  q.fresh=false;q.stage=3;q.arrival_seen=true;q.escort_pending=false;q.settle_required=false;q.combat=true
  s.add("wood",6)
- HoldFirstShift.data(g).accepted=true;HoldFirstShift.data(g).kit=true;HoldFirstShift.data(g).guided=true
+ HoldFirstShift.data(g).accepted=false;HoldFirstShift.data(g).kit=true;HoldFirstShift.data(g).guided=true
  g.surface.enter(HoldFrontier103.lodge(s),Vector2(480,490))
  g.notify(FORGE_BRIEF)
  g.save_game()
@@ -56,9 +56,9 @@ static func mine_entered(g):
  var q=data(g.state)
  if q.get("work_started",false):return
  q.work_started=true;q.origin=[g.player.x,g.player.y];q.ivar_departed=true
- if q.focus in ["lodge","homestead"]:q.focus="basics"
+ if not q.get("morning_choice",false) and q.focus in ["lodge","homestead"]:q.focus="basics"
  if g.depth_nav.explore.enabled:g.depth_nav.toggle_view()
- g.notify("First shift · the western rack and stonebreaker are on loan · J: work steps.")
+ g.notify("Old Workings · the western rack and stonebreaker are on loan. J has Ivar’s work steps.")
 static func furnished(g,kind:String):
  if not lodge_intro(g.state):return
  var q=data(g.state)
@@ -78,16 +78,17 @@ static func tick(g):
  var q=data(g.state);var changed=false;var f=HoldFirstShift.data(g).facts
  if lodge_intro(g.state) and not q.get("work_started",false):
   if g.zone == "mine":
+   if HoldFrontier103.family(g.state) and g.state.active_site!="hold":return
    if g.deep.world.data.get("headworks_arrival", false) and g.player.distance_to(Deepworks.center(Deepworks.ENTRY)) > 240: return
    mine_entered(g);changed = true
   else:return
  var origin=Vector2(q.origin[0],q.origin[1])
- var checks=[g.zone!="mine" or g.player.distance_to(origin)>80,q.get("pack_seen",false),f.get("lift",false),f.get("stock",false),f.get("collect",false)]
+ var checks=[g.zone!="mine" or g.player.distance_to(origin)>80,q.get("pack_seen",false),f.get("lift",false),f.get("stock",false),q.get("stone_finished",false) if q.get("morning_choice",false) else f.get("collect",false)]
  for i in checks.size():
   if checks[i] and not q.done.get(str(i),false):q.done[str(i)]=true;changed=true
- if step(g.state)==TASKS.size() and not q.rewarded:
+ if step(g.state)==TASKS.size() and not q.rewarded and (not q.get("morning_choice",false) or HoldFirstShift.data(g).get("accepted",false)):
   q.rewarded=true
-  if q.focus=="basics":q.focus="homestead" if HoldFrontier103.family(g.state) else "home" if lodge_intro(g.state) and not q.get("home_made",false) else "bay"
+  if q.focus=="basics" and not q.get("morning_choice",false):q.focus="homestead" if HoldFrontier103.family(g.state) else "home" if lodge_intro(g.state) and not q.get("home_made",false) else "bay"
   for item in {"stone":4,"iron":3,"coal":2}:g.state.add(item,{"stone":4,"iron":3,"coal":2}[item])
   if lodge_intro(g.state):
    g.state.money+=20;g.state.add("wood",4)
@@ -274,6 +275,7 @@ static func frontier_journal(g):
 
 static func family_lead(g)->Dictionary:
  var s=g.state;var q=data(s);var home=HoldFrontier103.data(s).home169
+ if q.focus=="free":return {"title":"Your morning in Stonebridge","art":"wood","hint":"Choose something to track or head out through the south door and explore.","goal":""}
  if q.focus=="forge":
   var lead=HoldLedger137.forge_lead(s)
   if not HoldLedger137.data(s).inspected and not HoldLedger137.complete(s,"forge") and g.zone!="mine":
@@ -284,13 +286,38 @@ static func family_lead(g)->Dictionary:
    elif HoldForge147.active(g):
     lead.goal="A hearth gone cold · Press E at the hearth to inspect it"
   return lead
+ if q.focus=="basics" and q.rewarded:return {"title":"First shift paid","art":"stone","hint":"You earned 20 crowns and supplies at the stonebreaker. Your pay is already in your pack.","goal":""}
  if q.focus=="basics" and not q.rewarded:
   var n=mini(step(s),4)
-  return {"title":"Paid work · "+TASKS[n][0],"art":"stone","hint":TASKS[n][1]+" The first completed load earns 20 crowns and building supplies. Your holding is already yours.","goal":"Optional first shift · northern Old Workings · J: work steps" if g.zone!="mine" else TASKS[n][0]+" · J: help"}
+  return {"title":"Paid work · "+TASKS[n][0],"art":"stone","hint":shift_hint(g),"goal":("South bunkhouse door → north path to Old Workings" if g.surface.area==HoldFrontier103.lodge(s) else "North path → Old Workings entrance") if g.zone!="mine" or s.active_site!="hold" else TASKS[n][0]+" · J: help"}
  if not home.visited:
-  return {"title":"Old Stonewright's Rise","art":"wood","hint":"Your parents bought the old holding for you. Ivar can show you around, or leave the bunkhouse and follow the eastern road across the bridge. The cottage stands farther east, beside the masonry yard.","goal":"Your own holding · ask Ivar for directions or follow the east road · J"}
+  return {"title":"Old Stonewright's Rise","art":"wood","hint":"Your parents bought the old holding for you. Ivar can show you around, or leave the bunkhouse and follow the eastern road across the bridge. The cottage stands farther east, beside the masonry yard.","goal":("Your own holding · south door, then east across the bridge" if g.surface.area==HoldFrontier103.lodge(s) else "Old Stonewright’s Rise · follow the masonry lane east to the cottage" if g.surface.area=="claim" else "Old Stonewright’s Rise · cross the east bridge")}
+ if q.focus=="homestead" and home.visited:return {"title":"Old Stonewright’s Rise · visited","art":"wood","hint":"Your cottage is yours to return to. Step inside for your bed and storage chest. Furnish whenever you like.","goal":""}
  if not home.seeded:return {"title":"Your own holding","art":"wood","hint":"Your ground, buildings and belongings remain yours. O opens building plans. Improve or furnish at your own pace; a finished home with a bed and light can be registered with Ivar after two civic contributions.","goal":"Your own holding · O: build and furnish · J: choose an ambition"}
  return {"title":"A place to make your own","art":"wood","hint":"The cottage is yours. O opens your plans for furniture, lighting and storage. The road back to Stonebridge is there whenever you want company or paid work.","goal":"Old Stonewright's Rise · O: building plans · J: choose an ambition"}
+static func shift_hint(g)->String:
+ if data(g.state).rewarded:return "Your 20 crowns and supplies have been paid."
+ var directions="Leave by the south bunkhouse door and take the north path to Old Workings. "
+ if g.zone=="mine" and g.state.active_site=="hold":directions=""
+ var status="Your stone shift is underway. " if HoldFirstShift.data(g).get("accepted",false) else ""
+ return status+directions+"Walk the entrance bay and check your pack (I). Use the pick on ordinary stone by the west wall, then lift the loose stone with E. Deposit it at the western rack with E, then hold E at the western stonebreaker. Finishing the work pays 20 crowns, 4 wood, 4 stone, 3 iron and 2 coal at the bench."
+
+static func morning_marker(g)->Dictionary:
+ var q=data(g.state)
+ if g.zone=="mine" or not HoldFrontier103.family(g.state) or not q.guided:return {}
+ if q.focus=="forge":return forge_marker(g)
+ if q.focus not in ["basics","homestead"]:return {}
+ var home=q.focus=="homestead"
+ if (home and HoldFrontier103.data(g.state).home169.visited) or (not home and q.rewarded):return {}
+ var label="Old Stonewright’s Rise" if home else "Old Workings"
+ var area=g.surface.area
+ if area==HoldFrontier103.lodge(g.state):return {"p":HoldRoomLayout.exit_point(area),"label":"South door · "+label}
+ if area=="trail":
+  for link in g.surface.roads.links(area):
+   if link.target==("claim" if home else "mine"):return {"p":link.p,"label":label}
+ if area=="claim" and home:return {"p":HoldFrontier103.HOME_DOOR,"label":"Your cottage"}
+ return {}
+
 static func forge_marker(g)->Dictionary:
  var s=g.state
  if g.zone=="mine" or not HoldFrontier103.family(s):return {}
@@ -313,13 +340,19 @@ static func family_card(g):
  HoldMenuView.illustrated_text(g.panel_body,lead.art,title,lead.hint)
  if q.focus=="forge" and HoldLedger137.data(g.state).inspected and not HoldLedger137.complete(g.state,"forge"):
   g.label(g.panel_body,HoldLedger137.coal_summary(g.state),15)
- HoldFrontier103.rise_card(g)
+ var s=g.state
+ var home=HoldFrontier103.data(s).home169
+ var forge=HoldLedger137.forge_lead(s)
+ if q.focus!="forge":g.label(g.panel_body,forge.title+" · "+forge.hint,15)
+ if not HoldLedger137.complete(s,"forge"):g.small_button(g.panel_body,"Track Borin’s forge",func():focus(g,"forge"))
+ g.label(g.panel_body,"You have visited your cottage. The bed and chest are yours." if home.visited else "Your parents bought Old Stonewright’s Rise for you. Cross the east bridge and follow the masonry lane to your cottage.",15)
+ if not home.visited:g.small_button(g.panel_body,"Track the cottage visit",func():focus(g,"homestead"))
+ if q.focus!="basics":g.label(g.panel_body,shift_hint(g),15)
+ if not q.rewarded:g.small_button(g.panel_body,"Track the paid first shift",func():focus(g,"basics"))
+ if q.focus!="free":g.small_button(g.panel_body,"Explore without tracking",func():focus(g,"free"))
  HoldFrontier103.letter(g)
  g.small_button(g.panel_body,"Town services",func():g.open_panel("frontier103"))
- var choices=HoldMenuView.disclosure(g,g.panel_body,"Choose what to do next","home169_ambitions")
+ var choices=HoldMenuView.disclosure(g,g.panel_body,"Other ambitions","home169_ambitions")
  if choices!=null:
-  g.small_button(choices,"Make a start at home",func():focus(g,"homestead"))
-  g.small_button(choices,"Follow the paid first shift",func():focus(g,"basics"))
-  g.small_button(choices,"Help relight the communal forge",func():focus(g,"forge"))
   g.small_button(choices,"Learn a local trade",func():q.focus="work";g.save_game();HoldWorkView132.open(g))
   g.small_button(choices,"Browse the Hold’s Ledger",func():g.open_panel("great_claim102"))

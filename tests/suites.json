@@ -49,6 +49,7 @@
     ],
     "gameplay": [
       "loading",
+      "stonebridge_morning",
       "story_art105",
       "menus",
       "orientation",
@@ -400,7 +401,8 @@
       "quest_ui",
       "enemies",
       "architecture_style",
-      "invasion131"
+      "invasion131",
+      "stonebridge_morning"
     ],
     "gameplay-2": [
       "menus",
@@ -1484,6 +1486,10 @@
     "room_stages197": {
       "script": "tests/room_stages197.gd",
       "marker": "ROOM_STAGES197"
+    },
+    "stonebridge_morning": {
+      "script": "tests/stonebridge_morning.gd",
+      "marker": "MORNING"
     }
   }
 }

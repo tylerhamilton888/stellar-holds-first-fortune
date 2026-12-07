@@ -29,7 +29,7 @@ func run():
  var skip=button(g,"Skip scene")
  if skip==null:push_error("Missing skip");quit(1);return
  skip.pressed.emit();await wait_ui()
- if is_instance_valid(g.opening_scene) or g.state.surface.first_visit99.intro_pending or g.state.claim_id!="copper_ridge" or g.state.surface.first_visit99.focus!="forge":
+ if is_instance_valid(g.opening_scene) or g.state.surface.first_visit99.intro_pending or g.state.claim_id!="copper_ridge" or g.state.surface.first_visit99.focus!="free":
   push_error("Skipped intro lost ownership or tracking");quit(1);return
  print("PASS Load Game resumed Skarrin's saved beat. Skip returned control with the deed and forge lead.")
  quit()
