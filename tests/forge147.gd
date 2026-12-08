@@ -4,6 +4,7 @@ func run():
  g=load("res://main.tscn").instantiate();root.add_child(g);g.set_process(false);g.skip_arrival=true;g.start_game(false);settle()
  HoldFirstVisit99.begin(g);settle();HoldFirstVisit99.data(g.state).rewarded=true
  var s=g.state;var room=HoldFrontier103.room(s,"forge")
+ g.open_panel("commission");button("Track Borin");g.close_panel()
  var exit_marker=HoldFirstVisit99.forge_marker(g)
  at(exit_marker.p+Vector2(0,2))
  check(g.surface.roads.moved(exit_marker.p-Vector2(0,2),1.0) and g.surface.area=="trail","Walk through the marked bunkhouse exit")
@@ -30,6 +31,16 @@ func run():
   if p.action=="talk:borin":borin=p
   if p.action=="forge147:bench":benches.append(p)
  check(not forge.is_empty() and not anvil.is_empty() and not borin.is_empty() and benches.size()>0,"Hearth, anvil, smith and workbenches have distinct uses")
+ at(borin.p+Vector2(15,0))
+ Input.action_press("left");await frames(4);Input.action_release("left");await frames(1)
+ var halt=g.player
+ check(g.surface.arrival_left>0 and not g.walking_pose,"The last walking step plants beside Borin")
+ await snap("borin-arrival-plant");await frames(11)
+ check(g.player==halt and g.surface.direction.dot(halt.direction_to(HoldForge147.BORIN))>.99,"Shoulders settle toward Borin without pulling the player")
+ at(forge.p+Vector2(12,0));Input.action_press("left");await frames(4);Input.action_release("left");await frames(1)
+ check(g.surface.arrival_look.dot(g.player.direction_to(HoldForge147.forge_position(g)))>.99,"At the hearth, the last step turns toward the fixture")
+ Input.action_press("right");await frames(1);Input.action_release("right")
+ check(g.surface.arrival_left==0 and g.walking_pose,"New input interrupts the plant immediately")
  var grid=AStarGrid2D.new();grid.region=Rect2i(0,0,65,50);grid.cell_size=Vector2(20,20);grid.offset=Vector2(100,100);grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_NEVER;grid.update()
  for y in 50:
   for x in 65:

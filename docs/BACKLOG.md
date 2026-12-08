@@ -1,11 +1,12 @@
 # Stonebridge playtest
 
+- Compare the [player animation takes](stonebridge-playtest/player-contact.mp4). Watch the pick tip, the supporting shoulder on the left turn, and the leading boot when stopping. Try approaching Borin or the cottage from the side and immediately walking away.
 - Watch the [coal errand](stonebridge-playtest/first-coal.mp4) at normal size with the prompts covered. Ask the player to point out the pick impact, the released chunk and the moment its weight reaches the shoulder. Walk the cottage approach again at dusk.
 - Watch the first firing with the caption covered. Ask the player when Borin presses the handle and when his hands feel the heat. At the Pinewood fork, ask which route the loaded carts use.
 
 Use the [latest published Windows build](https://github.com/tylerhamilton888/stellar-holds-first-fortune/releases/latest) for these sessions.
 
-- Give a first-time player an uninterrupted stretch from New Game through a first entry in the Ledger. Watch whether they find the south door, recognize the forge on the main street and inspect the hearth unaided. Ask what relighting it will do for their standing against Skarrin.
+- Ask a new player leaving the bunkhouse where they are going first and why. Watch whether they find their chosen destination and can switch leads on the way. Ask what relighting it will do for their standing against Skarrin.
 - Watch a new player find an ingredient, tell a missing item from a carried one, and pin a supply without prompting.
 - Test the house route, moving a workshop, and the progression from a first trench to a multi-level excavation from a normal campaign save.
 

@@ -57,6 +57,8 @@ func _init(s):
   s.deepworks[s.active_site]=generate(s.seed_value+(7919 if s.active_site=="claim" else 0))
   if s.active_site=="claim":Quarry.plan(s.deepworks.claim)
   if s.active_site=="hold":
+   # Newly generated entrance bays have exposed ordinary stone beside the loan rack.
+   for y in [8,9,10]:s.deepworks.hold.layers[0].cells[y*W+2]=2
    HoldWorkplace98.seed(s.deepworks[s.active_site]);Headworks.carve(s.deepworks.hold,Headworks.saved(s))
  data=s.deepworks[s.active_site]
  if s.active_site=="claim":Quarry.restore_passage(data)

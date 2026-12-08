@@ -30,6 +30,7 @@ var blocked_id = ""
 var last_beat = -1
 var lift = 0.0
 var setting_down: Dictionary = {}
+var load_heading := Vector2.ZERO
 var field_raw: Dictionary = {}
 var textures = {}
 func _init(game): g = game;workshop=Workshop.new(game,self)
@@ -269,7 +270,7 @@ func input(e: InputEvent) -> bool:
 			var f = facility(); var raw = closest(data().loose, 65)
 			if e.shift_pressed and g.zone == "mine" and f.is_empty() and ( not raw.is_empty() or not data().carry.is_empty()): return true
 			if not raw.is_empty() and not e.shift_pressed and data().carry.size() < capacity() and (f.is_empty() or g.player.distance_to(pos(raw)) + 15 < g.player.distance_to(pos(f))):
-				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");g.save_game();return true
+				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");begin_stone_shift(raw);g.save_game();return true
 			if not f.is_empty():
 				if f.get("owner", "") == "hold": g.notify("Hold crew equipment and materials. The western loan benches are available for your work.");return true
 				if vehicle(f):
@@ -283,13 +284,17 @@ func input(e: InputEvent) -> bool:
 				g.save_game();return true
 			if not raw.is_empty():
 				if data().carry.size() >= capacity(): g.notify("Shoulders full. Q sets one down; E deposits at a rack.");return true
-				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");g.sound.effect("stone_0", -18);g.save_game();return true
+				data().loose.erase(raw);data().carry.append(raw);setting_down = {};lift = 0.35;data().facts.lift = true;HoldFirstShift.event(g, "lift");begin_stone_shift(raw);g.sound.effect("stone_0", -18);g.save_game();return true
 	if e is InputEventMouseButton and e.pressed and placing != "":
 		if e.button_index == MOUSE_BUTTON_RIGHT: placing = "";return true
 		if e.button_index == MOUSE_BUTTON_LEFT and not g.hotbar.over():
 			if build(placing, g.world_mouse()): placing = ""
 			return true
 	return false
+func begin_stone_shift(raw: Dictionary):
+	if HoldFirstShift.active(g) and HoldFirstVisit99.data(g.state).get("morning_choice",false) and raw_item(raw)=="stone":
+		HoldFirstShift.data(g).accepted=true
+
 func begin(f: Dictionary) -> bool:
 	if f.get("owner", "") == "hold" or not local(f) or f.kind not in ["breaker", "saw"]: return false
 
@@ -372,6 +377,8 @@ func update(dt: float):
 	if raw.kind == "log":
 		HoldDisciplines.data(g.state);data().skills.forester = int(data().skills.forester) + 1;HoldDisciplines.award(g.state, "woodworking")
 	else: award("mason")
+	if item=="stone" and HoldFirstShift.active(g) and HoldFirstVisit99.data(g.state).get("morning_choice",false):
+		HoldFirstVisit99.data(g.state).stone_finished=true
 	collect_output(f)
 	d.facts.process = true;HoldFirstShift.event(g, "process")
 	g.sound.effect("build", -20);g.save_game()
@@ -527,6 +534,29 @@ func carry_action() -> String:
 	if cargo.is_empty(): return ("lift_coal" if raw_item(setting_down)=="coal" else "lift_" + str(setting_down.kind)) if not setting_down.is_empty() else ""
 	if cargo.size() > 1: return "double_" + (cargo[0].kind if cargo[0].kind == cargo[1].kind else "mixed")
 	return ("lift_" if lift > 0 else "carry_") + ("coal" if raw_item(cargo[0])=="coal" else str(cargo[0].kind))
+# A loaded dwarf plants and pivots while input continues moving the player.
+func turn_load(dt: float, direction: Vector2):
+	var cargo: Array = data().carry
+	if cargo.size() != 1 or cargo[0].kind != "stone":
+		load_heading = Vector2.ZERO
+		return
+	if direction.is_zero_approx(): return
+	if load_heading.is_zero_approx() or lift > 0:
+		load_heading = direction.normalized()
+		return
+	var angle = load_heading.angle_to(direction)
+	if absf(angle) > PI - 0.001: angle = PI if load_heading.x >= 0 else -PI
+	load_heading = load_heading.rotated(clampf(angle, -dt * PI / .22, dt * PI / .22)).normalized()
+
+func drawn_carry() -> String:
+	var action = carry_action()
+	return "player_" + action if action in ["carry_stone", "carry_coal"] else action
+
+func carry_direction(fallback: Vector2) -> Vector2:
+	if load_heading.is_zero_approx() or carry_action() not in ["carry_stone", "carry_coal"]: return fallback
+	if absf(load_heading.x) < .58: return Vector2.DOWN if load_heading.y > 0 else Vector2.UP
+	return load_heading
+
 func carry_phase() -> float: return clampf(lift / 0.35 if not setting_down.is_empty() else 1 - lift / 0.35, 0, 1)
 func carried(p: Vector2):
 	if not pushing(): return

@@ -96,7 +96,13 @@ func run():
  check(not HoldFrontier103.rise_pending(s) and not d.permit,"Skipping scene neither repeats nor awards permanent charter")
  check(not HoldClaim127.eligible(s),"Property introduction does not advance campaign authentication")
  # Use the lantern offer during Ivar’s actual first visit, before the legacy migration fixtures.
- settle();g.surface.house.view.cooldown=0;at(Vector2(2300,1140));key(KEY_E);settle()
+ settle();at(Vector2(2320,1140))
+ Input.action_press("left");await frames(5);Input.action_release("left");await frames(1)
+ var doorstep=g.player
+ check(g.surface.arrival_left>0,"The cottage doorstep catches the final planted step")
+ await snap("cottage-arrival-plant");await frames(12)
+ check(g.player==doorstep and g.surface.direction.dot(doorstep.direction_to(Vector2(2300,1100)))>.99,"The stopped dwarf turns toward the actual cottage door")
+ g.surface.house.view.cooldown=0;key(KEY_E);settle()
  check(g.surface.area=="claim" and g.surface.house.view.inside() and HoldFrontier103.cottage_needs_light(s),"The first visit reaches the unlit starter cottage")
  s.add("wood",3);s.add("stone",2)
  var wood=s.count("wood");var stone=s.count("stone")

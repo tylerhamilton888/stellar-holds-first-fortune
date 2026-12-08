@@ -58,14 +58,14 @@ func _ready():
   game.sync_hud_controls()
   # The frontier opening happens in the actual lodge, with the player's chosen dwarf.
   lines=[
-   ["THE ROAD EAST", "Stonebridge is choosing its next Thane. You have come to stand for the title. By dusk you cross a stone bridge with a fresh mason’s mark cut into the parapet."],
-   ["THE DEED", "Your parents saved for years to buy the old masonry yard east of town. Tucked into the deed is a note in your father’s square hand. ‘The roof is sound. I went up there myself.’"],
-   ["STONEBRIDGE · THE NEXT MORNING", "At the bunkhouse, a foreman sets his wet boots by the hearth. There’s the mark from the bridge again, stamped into the head of his hammer."],
-   ["SKARRIN", "‘Skarrin. My crew set the west abutment. Took us two springs to get that bank to hold. I hear you’ve come for the same chair I have. Sit down. There’s tea enough for both of us.’"],
-   ["IVAR DEEPMEASURE", "‘Skarrin leads the contest. You can read every entry in the Ledger across the street. When you finish a town project or earn a trade seal, I’ll enter your work there too.’"],
-   ["RURIK STONEHAND", "‘I’m in that book. Hauled the stone for his wall.’ Rurik shifts the pot off the coals. ‘If you’re looking for a first entry, Borin could use a hand. His forge is cold.’"],
-   ["SIGRID EMBERBRAID", "‘Old Stonewright’s Rise? I know your place. Follow the east road across the bridge. When you see the old loading stones, you’re nearly at your door.’"],
-   ["IVAR DEEPMEASURE", "‘Start with Borin, %s. Out the south door, then east along the street to the forge. Have a look at his hearth. Get it burning again and I’ll put your name in the Ledger.’" % name]]
+   ["THE ROAD EAST","Stonebridge is choosing a Thane. At dusk you cross the bridge to stand for the title."],
+   ["THE DEED","Mum’s letter is tucked inside the deed. ‘Old Stonewright’s Rise is yours, paid in full. Your dad checked the roof himself.’"],
+   ["THE NEXT MORNING","A dwarf with mud on his boots makes room beside the bunkhouse hearth."],
+   ["SKARRIN","‘My crew built the west abutment. If I’m Thane, I answer for every bridge in the hold. What will they remember you for?’"],
+   ["IVAR DEEPMEASURE","‘The Ledger remembers. Finish a town project or earn a trade seal and I’ll enter your name.’"],
+   ["RURIK STONEHAND","‘Borin’s fire went out. Cold morning to be a smith.’"],
+   ["SIGRID EMBERBRAID","‘Your folks picked a good spot across the east bridge. Fine light in that cottage.’"],
+   ["IVAR DEEPMEASURE","‘I can show you home, point you to Borin, or find you a paid shift up north. What takes your fancy?’"]]
   step=clampi(int(HoldFirstVisit99.data(game.state).get("intro_beat",0)),0,lines.size()-1)
   game.transition_left=0;game.transition_shade.visible=false
   game.camera=game.surface.camera_target();game.surface.direction=Vector2.UP
@@ -105,10 +105,13 @@ func show_line():
    else:foreman_portrait.apply_profile(HoldWorkerLodge100.profile(game,1 if lines[step][0]=="RURIK STONEHAND" else 2 if lines[step][0]=="SIGRID EMBERBRAID" else 0))
   speaker.position.x=125 if step>=3 else 28
   caption.position.x=125 if step>=3 else 28;caption.size.x=635 if step>=3 else 735
- next_button.text=("Find the forge" if mode=="frontier_arrival" else "Enter the hold" if mode=="arrival" else "Return to work") if step==lines.size()-1 else "Continue"
+ next_button.text=("Talk to Ivar" if mode=="frontier_arrival" else "Enter the hold" if mode=="arrival" else "Return to work") if step==lines.size()-1 else "Continue"
 func advance():
  if age<.25 or (mode=="audience" and not staging_ready()):return
- if step==lines.size()-1:finish();return
+ if step==lines.size()-1:
+  finish()
+  if mode=="frontier_arrival":HoldWorkerLodge100.speak(game,0)
+  return
  step+=1
  if mode=="frontier_arrival":HoldFirstVisit99.data(game.state).intro_beat=step;game.save_game()
  show_line()

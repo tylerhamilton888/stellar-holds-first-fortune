@@ -1,6 +1,6 @@
 ## Next build · Stonebridge at work
 
-Borin pumps painted bellows and warms his hands as the coals brighten. In Old Workings, the miner lifts the same coal that falls from the seam. The cottage steps meet the worn path. Timber bridges have layered rails, mine equipment has fitted shadows, and cart ruts follow Pinewood’s haul roads.
+Choose Borin’s forge, your family cottage or paid stone work on your first morning. Ivar and J keep all three leads available. The forge bellows, mine, cottage path, bridges and Pinewood roads have new art. [Player animation comparison](stonebridge-playtest/player-contact.mp4)
 
 ## 0.125.4 · Player walking animation
 

@@ -86,7 +86,7 @@ static func enter(g):
    var id=int(h.data().next);h.data().next=id+1
    rack.raw.append({"id":id,"kind":"stone","units":2,"source":"hold:crew-supplies","item":"stone"})
  q.crew={"p":[360.0,400.0],"phase":"fetch","carry":{},"gait":0.0}
- g.notify("A place on the first shift. J opens your practical worksite lesson.")
+ if not HoldFirstVisit99.active(g.state):g.notify("A place on the first shift. J opens your practical worksite lesson.")
  g.save_game()
 static func kit(g):
  var q=data(g)

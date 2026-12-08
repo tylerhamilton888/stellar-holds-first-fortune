@@ -86,7 +86,7 @@ func run():
  if not await ready_to_advance(scene):quit(1);return
  scene.next_button.pressed.emit()
  await frames()
- check(not q.intro_pending and q.focus=="forge" and g.state.claim_id=="copper_ridge","Borin tracked and cottage owned after opening")
+ check(not q.intro_pending and q.focus=="free" and g.state.claim_id=="copper_ridge","Uncommitted morning and cottage owned after opening")
  check(g.surface.roads.people(g.surface.area).all(func(x):return x.interaction!="road_folk:8"),"Skarrin returns to his town route")
  var frontier=load("res://scripts/frontier103.gd")
  var ledgers=load("res://scripts/ledger137.gd")

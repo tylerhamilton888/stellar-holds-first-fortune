@@ -13,7 +13,7 @@ func run():
  check(g.surface.area==HoldFrontier103.lodge(g.state) and q.get("lodge_intro",false),"A new first visit starts at the miners' lodge")
  check(g.surface.walkable(g.player) and g.surface.room(),"The starting position is clear and inside the lodge")
  HoldFirstVisit99.tick(g);check(HoldFirstVisit99.step(g.state)==0,"The mining lesson does not advance before reaching the mine")
- g.update_hud();check(g.objectives.visible and g.objectives.text.contains("south door") and HoldFirstVisit99.forge_marker(g).p==HoldRoomLayout.exit_point(g.surface.area),"The first objective remains visible in the lodge")
+ g.update_hud();check(not g.objectives.visible and HoldFirstVisit99.morning_marker(g).is_empty(),"Free exploration starts with no objective or marker")
  var furniture=g.hearth.furniture()
  check(furniture.filter(func(o):return o.kind=="bed").size()==3,"The lodge has three real shared bunks")
  var people=HoldWorkerLodge100.people(g)
@@ -38,7 +38,7 @@ func run():
  check(Rect2(Vector2.ZERO,Vector2(960,540)).encloses(Rect2(g.panel.position,g.panel.size)),"The lodge dialogue fits the viewport after deferred layout")
  check(g.panel_body.find_children("*","Button",true,false).all(func(b):return b.size.x<=g.menu_scroll.size.x),"Lodge choices stay within the scrolling response column")
  g.close_panel()
- key(KEY_J);button("+ Choose what to do next");button("Make a start at home");g.close_panel()
+ key(KEY_J);button("Track the cottage visit");g.close_panel()
  check(HoldFirstVisit99.forge_marker(g).is_empty() and HoldFirstVisit99.goal(g).contains("own holding"),"Choosing the home lead points to the family holding")
  var foot=HoldBuildingPlans.stair_position(g.surface.area)
  at(foot+Vector2(0,15));key(KEY_E)
@@ -52,7 +52,8 @@ func run():
  walk_landing(HoldBuildingPlans.floor_number(g.surface.area)==0,HoldBuildingPlans.stair_position(g.surface.area)-Vector2(0,36));settle()
  check(g.surface.area==HoldFrontier103.lodge(g.state) and g.surface.walkable(g.player),"Leaving the room returns to a clear lodge doorway")
  HoldWorkerLodge100.speak(g,0)
- check(g.panel_body.find_children("*","Label",true,false).any(func(l):return l.text.contains("Old Stonewright") and l.text.contains("yours")),"Ivar explains the work and exact pay after the room visit")
+ button("Where could I earn")
+ check(g.panel_body.find_children("*","Label",true,false).any(func(l):return l.text.contains("Old Workings") and l.text.contains("western stonebreaker") and l.text.contains("20 crowns")),"Ivar explains the actual stone shift and pay when asked after the room visit")
  g.close_panel();HoldWorkerLodge100.speak(g,1);button("Whose names")
  check(g.panel_body.find_children("*","Label",true,false).size()==1,"A bunkhouse reply replaces the greeting instead of accumulating text")
  button("Back to our conversation");g.close_panel()
@@ -61,7 +62,7 @@ func run():
  check(g.surface.points().any(func(p):return p.action==HoldFrontier103.lodge(g.state)),"Exterior town doorway leads back into the shared bunkhouse")
  g.surface.enter("trail",Vector2(950,355));settle();g.surface.roads.portal_cooldown=0
  Input.action_press("up");await frames(180);Input.action_release("up");settle()
- check(g.zone=="mine" and q.work_started and q.focus=="basics","Reaching Old Workings begins the existing practical shift")
+ check(g.zone=="mine" and q.work_started and q.focus=="homestead","Reaching Old Workings begins the existing practical shift")
  var origin=g.player;g.player+=Vector2(85,0);HoldFirstVisit99.tick(g);key(KEY_I);g.close_panel();HoldFirstVisit99.tick(g)
  var w=g.deep.world
  for c in [Vector2i(12,11),Vector2i(13,11)]:
@@ -89,6 +90,15 @@ func run():
  var paid=g.state.money;HoldFirstVisit99.tick(g);check(g.state.money==paid,"Reload does not repeat the wage")
  walk_landing(HoldBuildingPlans.floor_number(g.surface.area)==0,HoldBuildingPlans.stair_position(g.surface.area)-Vector2(0,36));settle()
  check(g.surface.area==HoldFrontier103.lodge(g.state),"Private room returns down the real stair to the lodge")
+ # A saved pre-choice household keeps its tracking and Ivar's answers match its history.
+ q.erase("morning_choice");HoldFrontier103.data(g.state).home169.visited=true
+ g.save_game();g.start_game(true);settle();q=HoldFirstVisit99.data(g.state)
+ key(KEY_J)
+ check(q.focus=="homestead" and g.panel.find_children("*","Label",true,false).any(func(l):return l.text.contains("visited")),"Visited cottage stays acknowledged after loading the older fortune");g.close_panel()
+ HoldWorkerLodge100.speak(g,0);button("Where’s my cottage")
+ check(not g.panel.find_children("*","Button",true,false).any(func(b):return b.text.contains("Show me")),"Ivar remembers the visit and offers no second escort");g.close_panel()
+ HoldWorkerLodge100.speak(g,0);button("What did my shift pay")
+ check(g.state.money==paid and g.panel.find_children("*","Label",true,false).any(func(l):return l.text.contains("have been paid")),"Revisiting Ivar confirms the wage without paying it twice");g.close_panel()
  # Old fortunes retain their original fixed furniture and existing decorations.
  g.state.save_slot=3;g.start_game(false);settle();g.surface.enter("room:home");settle()
  var legacy_objects=g.surface.world.room_objects()

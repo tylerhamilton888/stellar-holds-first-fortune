@@ -1,6 +1,8 @@
 # Stonebridge · 0.125.4
 
-For the next art review, play the [first coal recording](stonebridge-playtest/first-coal.mp4). The test driver in `tests/record_first_coal.gd` starts at the Old Workings door with Borin’s coal errand active. It walks to the generated seam, holds the pick, lifts the freed chunk and carries it past the benches. The source cases are `mining`, `opening146`, `forge147` and `frontier103`.
+Review the player [before and after](stonebridge-playtest/player-contact.mp4). The two takes use the same 24 fps input replay. The `mining`, `forge147` and `frontier103` cases cover contact, loaded reversals, and cancelable arrival poses at the hearth, Borin and the cottage door.
+
+For the previous environment pass, play the [first coal recording](stonebridge-playtest/first-coal.mp4). The test driver in `tests/record_first_coal.gd` starts at the Old Workings door with Borin’s coal errand active. It walks to the generated seam, holds the pick, lifts the freed chunk and carries it past the benches. The source cases are `mining`, `opening146`, `forge147` and `frontier103`.
 
 Next-build scene art uses the communal forge’s grip and smith markers, two depth layers for timber crossings, contact shadows in the Old Workings and painted wear along Pinewood’s existing routes. The four firing poses are captured in `forge147`, the near-rail walk in `frontier103`, and both mine and forest entrances in `opening146`.
 
@@ -12,4 +14,4 @@ The next source build also follows the first day from Borin’s cold forge throu
 
 The walking animation uses eight distance-driven poses for the player’s empty hands and six equipped tool states. The existing costume, beard and hand grips come from each character’s registered upper painting. Check the actual soles in tests/appearance74.gd. The [side-by-side recording](stonebridge-playtest/walk-0.125.4.mp4) shows keyboard travel with the starting pick equipped and stowed. Carrying stone or timber and dedicated story-character drawings have their own animations.
 
-New games still open with Skarrin’s challenge and Ivar’s first job to inspect Borin’s cold hearth. Follow the south door and then the forge marker. See the [playtest guide](PLAYTEST_GUIDE.md) and [backlog](BACKLOG.md).
+New fortunes start with no tracked lead. Finish the welcome for Ivar’s questions, or skip and use J. The forge uses the existing partial coal ledger, the family visit ends at the cottage, and the paid stone job pays at the western bench. The 1280 × 720 walking replay reached all four payoffs, including the skipped-welcome shift, and opened the cottage bed and chest. The west wall supplies ordinary stone on every new mine seed. Opening146, forge147, firstvisit99, lodge100 and ledger137 cover milestones and reloads. [Playtest guide](PLAYTEST_GUIDE.md)

@@ -56,12 +56,22 @@ static func data():
   for key in scales:
    var parts=key.split(":")
    metadata[parts[0]][int(parts[1])].height=scales[key]
+  var contact_poses:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/player-contact/frames.json"))
+  metadata.merge(contact_poses)
+  for sheet in contact_poses:
+   var base=sheet.trim_suffix("-contact")
+   pigment[sheet]=[pigment[base+"-core"][22],pigment[base+"-core"][23]]
+   for i in range(2,contact_poses[sheet].size()):pigment[sheet].append(pigment[base+"-handling"][47])
   HoldStoryWorld105.register(metadata)
   Hands.register(metadata,pigment)
   Stride.register(metadata,pigment)
 static func identity(p:Dictionary)->String:return ("female" if p.gender else "male")+str(int(p.sculpt))
 static func descriptor(p:Dictionary,d:Vector2,walking:bool,time:float,action:String,phase:float)->Dictionary:
  data()
+ var near_shoulder=action in ["player_carry_stone","player_carry_coal"]
+ if near_shoulder:action=action.trim_prefix("player_")
+ var mining_pick=action=="mine_pick"
+ if mining_pick:action="pick"
  if action in ["lift_coal","carry_coal"]:action=action.replace("coal","stone")
  if not walking and action in ["","town_walk"]:return Hands.descriptor(p,d,time,action,phase)
  if HoldStoryWorld105.has_profile(p,action):return HoldStoryWorld105.descriptor(p,d,walking,time,action,phase,metadata)
@@ -119,6 +129,15 @@ static func descriptor(p:Dictionary,d:Vector2,walking:bool,time:float,action:Str
   elif action=="guard_axe":index=[32,33,38,39][view]
   elif action=="parry_axe":index=36+view
   if int(p.gender)==0 and int(p.sculpt) in [3,4] and view==2 and action in ["guard_axe","parry_axe"]:index=39
+ if mining_pick and view in [0,3] and contact_frame(phase)==3:
+  sheet=identity(p)+"-utility";index=3 if view==0 else 7
+ if mining_pick and view==1 and contact_frame(phase)>=2:
+  sheet=identity(p)+"-contact";index=contact_frame(phase)-2
+ if near_shoulder and d.x<-.3 and view==1:
+  # The near arm comes in front of the cheek on this side of the body.
+  sheet=identity(p)+"-contact"
+  var turning=d.y>.05 and d.x>-.90
+  index=(6 if turning else 2)+(key if walking else 1)
  if walking and Stride.GROUPS.has(action):
   view=HoldDirectional.view(d);key=posmod(floori(time/CYCLE*8),8)
   sheet=identity(p)+"-stride";index=(Stride.GROUPS[action]*4+view)*8+key
@@ -219,6 +238,9 @@ static func texture(p:Dictionary,sheet:String,index:int,full:bool=false,coal:boo
  # changing source sheets. Calibration is measured from reserved hair pigment.
  var fixed_colors=sheet.begins_with(HoldStoryWorld105.PREFIX)
  var load_region=coal_region(index,img.get_size()) if coal else Rect2()
+ if coal and m.has("coal"):
+  var region:Array=m.coal
+  load_region=Rect2(region[0],region[1],region[2],region[3])
  var calibration=[1,1] if fixed_colors else pigment[sheet][index]
  for y in (0 if fixed_colors else img.get_height()):
   for x in img.get_width():
@@ -257,7 +279,7 @@ static func paint(n:Node2D,at:Vector2,p:Dictionary,d:Vector2,walking:bool,time:f
  var sample_time=float(n.get("clock")) if not walking and action in ["","town_walk"] and "clock" in n else time
  var a=descriptor(p,d,walking,sample_time,action,phase)
  n.draw_set_transform(at,0,Vector2(-1 if d.x<-.3 else 1,1)*zoom)
- var figure=texture(p,a.sheet,a.index,zoom>2,action in ["lift_coal","carry_coal"])
+ var figure=texture(p,a.sheet,a.index,zoom>2,action in ["lift_coal","carry_coal","player_carry_coal"])
  n.draw_texture_rect(figure,a.destination,false)
  if action=="hold_supply" and a.view<2:
   var bar=n.get("hotbar")
@@ -313,7 +335,7 @@ static func prepare(g:Node):
   if HoldStoryWorld105.has_profile(p):
    queue_story_profile(p,queued)
    continue
-  for kind in (["core","utility","handling","equipped","motion","shield88","stride"] if entry.player else ["core","utility","stride"]):
+  for kind in (["core","utility","handling","equipped","motion","shield88","stride","contact"] if entry.player else ["core","utility","stride"]):
    var sheet=identity(p)+"-"+kind
    if not metadata.has(sheet):continue
    if kind=="equipped" and metadata.has(identity(p)+"-motion"):continue

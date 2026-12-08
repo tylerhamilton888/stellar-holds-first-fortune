@@ -106,7 +106,8 @@ static func settle_home(g,fresh:bool=false):
  data(s).home169.seeded=true
  if fresh:
   data(s).home169.homeward="first_visit"
-  HoldFirstVisit99.data(s).focus="forge"
+  HoldFirstVisit99.data(s).focus="free"
+  HoldFirstVisit99.data(s).morning_choice=true
 
 static func cross_home_road(g,from:String,to:String):
  if not family(g.state):return
@@ -145,17 +146,18 @@ static func provisional(s)->bool:
 static func rise_pending(s)->bool:
  return active(s) and bool(data(s).get("rise165",{}).get("scene",false))
 static func near_ivar(g)->bool:
- return near(g,"lodge") or (g.zone!="mine" and g.surface.area==lodge(g.state) and HoldWorkerLodge100.people(g).any(func(p):return p.interaction=="lodge_folk:0" and g.player.distance_to(p.p)<110))
+ return near(g,"lodge") or (g.zone!="mine" and g.surface.area==lodge(g.state) and HoldWorkerLodge100.people(g).any(func(p):return p.interaction=="lodge_folk:0" and g.player.distance_to(p.p)<120))
 static func offer_rise(g)->bool:
  var s=g.state
- if not family(s) or not near_ivar(g) or data(s).home169.introduced or s.claim_id!="copper_ridge":return false
+ if not family(s) or not near_ivar(g) or data(s).home169.visited or data(s).home169.introduced or s.claim_id!="copper_ridge":return false
  HoldFirstVisit99.meet_ivar(g)
+ HoldFirstVisit99.data(s).focus="homestead";HoldFirstVisit99.data(s).guided=true
  data(s).home169.introduced=true
  data(s).rise165={"accepted":true,"scene":true,"beat":0}
  g.save_game();HoldClaimScene127.start_scene(g);return true
 static func rise_card(g):
  var s=g.state
- if family(s) and near_ivar(g) and not data(s).home169.introduced:g.button(g.panel_body,"Show me Old Stonewright’s Rise",func():offer_rise(g))
+ if family(s) and near_ivar(g) and not data(s).home169.visited and not data(s).home169.introduced:g.button(g.panel_body,"Show me Old Stonewright’s Rise",func():offer_rise(g))
 static func tenure_text(s)->String:
  if data(s).permit:return "Ivar: 'Your household is recorded. Your home and ground remain yours, whatever comes of the contest.'"
  if HoldWork132.contributions(s)>=2:return "Ivar: 'Your contributions are entered. We can record your household whenever you are ready. The land was already yours.'"

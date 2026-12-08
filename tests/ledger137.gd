@@ -35,7 +35,13 @@ func run():
  check(L.inspect(g) and not L.inspect(g),"Inspection recorded once at forge")
  check(L.forge_lead(s).title=="An entry in the Ledger","Purchased fuel points straight to the remaining delivery")
  g.open_panel("commission");await snap("forge-processing-lead");g.close_panel()
+ g.open_panel("commission");button("Track the cottage visit");g.close_panel()
  ledger();g.save_game();g.start_game(true);settle();s=g.state
+ check(HoldFirstVisit99.data(s).focus=="homestead" and L.paid(s,"forge","coal")==3,"Tracking home survives reload alongside three delivered coal")
+ HoldFirstVisit99.data(s).erase("morning_choice");g.save_game();g.start_game(true);settle();s=g.state
+ HoldWorkerLodge100.speak(g,0);button("How’s Borin")
+ check(g.panel.find_children("*","Label",true,false).any(func(l):return l.text.contains("5 coal")),"Ivar remembers the outstanding coal from a pre-choice save");g.close_panel()
+ g.open_panel("commission");button("Track Borin");g.close_panel()
  check(L.paid(s,"forge","coal")==3 and L.data(s).inspected,"Partial delivery and investigation survive JSON reload")
  HoldWork132.produced(s,"coal",2,"cut")
  check(L.forge_lead(s).title=="An entry in the Ledger" and L.forge_lead(s).hint.contains("remaining 5 coal"),"Delivery guidance subtracts the saved partial payment")
