@@ -58,7 +58,11 @@ static func near(g,key:String)->bool:
  if key=="forge":return HoldForge147.near(g)
  return active(g.state) and g.zone!="mine" and g.surface.area==room(g.state,key) and g.player.distance_to(Vector2(480,500))<110
 static func archive_access(g)->Vector2:
- if HoldBuildingPlans.template(g.surface.area)==Proportions.RECORDS:return HoldFurnishings.desk_access(Proportions.RECORD_DESK)
+ if HoldBuildingPlans.template(g.surface.area)==Proportions.RECORDS:
+  for item in g.state.surface.decor:
+   if item.area==g.surface.area and item.kind in ["archive_desk","desk"] and item.get("fixed",false):
+    return HoldFurnishings.desk_access(Vector2(item.x,item.y))
+  return HoldFurnishings.desk_access(Proportions.RECORD_DESK)
  return Vector2(690,575)
 static func points(g)->Array:
  if not active(g.state):return []
@@ -316,19 +320,50 @@ static func cottage_needs_light(s)->bool:
  return has_bed
 
 static func home_panel(g):
- g.label(g.panel_body,"YOUR HOUSEHOLD GROUNDS",22,Color("edc98a"))
- g.label(g.panel_body,"Choose where and how to build. Use the same building plans as Stonebridge, or lay floors, walls, doors, roofs and stairs yourself. Connected upper levels remain usable space. Your bunkhouse room and its stored belongings remain available while you work.",16)
+ var a=g.surface.architecture
+ var target=a.nearby()
+ var editable=not target.is_empty() and not public_building(target)
+ var cards=HoldArchitectureView.grid(g.panel_body)
+ var build=home_card(g,cards,"Build","Building plans and individual pieces",func():
+  a.room_planning=false;a.browse_only=true;g.open_panel("architecture"))
+ build.preview.building=HoldBuildingPlans.instance("workshop",Vector2.ZERO)
+ var furnish=home_card(g,cards,"Furnish","Beds, lights and storage",func():
+  a.details_group="Essentials";g.open_panel("architecture_details"))
+ furnish.preview.furnishing="bed"
+ var caption="Stand near a building you own" if target.is_empty() else str(target.name)
+ if not target.is_empty() and not editable:caption+=" (shared building)"
+ var renovate=home_card(g,cards,"Renovate",caption,func():
+  a.room_planning=false;a.browse_only=false;g.open_panel("architecture"))
+ renovate.preview.building=a.building_object(target) if not target.is_empty() else HoldBuildingPlans.instance("cottage",Vector2.ZERO)
+ renovate.button.disabled=not editable
+ build.button.grab_focus()
+ var services=g.row(g.panel_body)
+ HoldArchitectureView.action(g,services,"Workstations and hauling equipment",func():g.open_panel("handworks"))
+ HoldArchitectureView.action(g,services,"Household freight",func():g.open_panel("household_freight"))
+ HoldArchitectureView.action(g,services,"Gardens and fishing",func():g.open_panel("fieldwork"))
  if cottage_needs_light(g.state):
   g.label(g.panel_body,"A light for your first night · optional",18)
   g.label(g.panel_body,"Inside the cottage, choose a clear spot beside the bed. Left-click to place the lantern or right-click to cancel.",15)
   g.button(g.panel_body,"Place a bedside lantern · "+HoldFurnishings.cost_text("lamp"),func():g.surface.start_placement("lamp"))
- g.button(g.panel_body,"Choose a building plan",func():g.surface.architecture.browse_only=true;g.open_panel("architecture"))
- g.button(g.panel_body,"Build piece by piece · including stairs and upper floors",func():g.open_panel("house_build"))
- g.button(g.panel_body,"Furniture, beds, lighting and storage",func():g.open_panel("architecture_details"))
- g.button(g.panel_body,"Renovate the nearest building",func():g.surface.architecture.browse_only=false;g.open_panel("architecture"))
- g.button(g.panel_body,"Workstations and hauling equipment",func():g.open_panel("handworks"))
- g.button(g.panel_body,"Gardens and fishing",func():g.open_panel("fieldwork"))
  g.label(g.panel_body,"Home milestone: a roofed, enclosed home with a bed and nearby lamp or hearth. Existing construction counts; the starter cottage only needs a light. After two civic contributions, record your household with Ivar and register the improved home for 60 marks. The design stays yours to change.",16)
+
+static func home_card(g,parent,title:String,caption:String,activate:Callable)->Dictionary:
+ var button=g.button(parent,title,activate)
+ button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ button.custom_minimum_size.y=158
+ for color in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_disabled_color","font_hover_pressed_color"]:
+  button.add_theme_color_override(color,Color.TRANSPARENT)
+ button.alignment=HORIZONTAL_ALIGNMENT_CENTER
+ var contents=VBoxContainer.new()
+ button.add_child(contents);contents.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ contents.offset_left=9;contents.offset_right=-9;contents.offset_top=8;contents.offset_bottom=-7
+ contents.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var picture=HoldArchitectureView.preview(contents,{},77)
+ var heading=g.label(contents,title,21)
+ heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;heading.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var detail=g.label(contents,caption,14)
+ detail.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;detail.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ return {"button":button,"preview":picture}
 
 static func archive_panel(g):
  if not active(g.state) or g.surface.area!=room(g.state,"survey",1) or g.player.distance_to(archive_access(g))>90:return

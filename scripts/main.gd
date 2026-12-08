@@ -1262,7 +1262,7 @@ func back_panel():
  if menu_history.is_empty():close_panel();return
  var previous=menu_history.pop_back()
  open_panel(previous.id,false)
- restore_menu.call_deferred(previous.scroll,"")
+ restore_menu.call_deferred(previous.scroll,previous.get("focus",""))
 func restore_menu(offset:int,focus_text:String):
  if not is_instance_valid(menu_scroll):return
  menu_scroll.scroll_vertical=offset
@@ -1304,9 +1304,10 @@ func open_panel(id:String,remember:bool=true):
  if id in ["world_map","basin_map","gate"]:id="wayfinding"
  if playing and panel_id=="settings" and id!="settings":save_game()
  if remember and panel_id!="" and panel_id!=id:
-  menu_history.append({"id":panel_id,"scroll":menu_scroll.scroll_vertical if is_instance_valid(menu_scroll) else 0})
+  var origin=get_viewport().gui_get_focus_owner()
+  menu_history.append({"id":panel_id,"focus":origin.text if origin is Button else "","scroll":menu_scroll.scroll_vertical if is_instance_valid(menu_scroll) else 0})
  if panel_id=="ivar_welcome" and id not in ["ivar_welcome","pause","settings"]:sound.stop_voice()
- menu_paused=id=="work132" or id=="invasion131" or id=="commissions_detail" or id=="depth_map" or id=="recipes" or id in ["calendar","festivals","energy","dev_testing","architecture","architecture_details","architecture_plan","architecture_style"] or id in ["guidance","hearth","inventory","equipment","roster","help","disciplines","letter","fieldwork","handworks","house_build","wayfinding","homestead","storage","pause","settings","build_status","ivar_welcome","world_map","basin_map","gate","conversation","anniversary","lesson","social","commission","claim_stories","field_notes","pinewood","road_order","road_kitchen"]
+ menu_paused=id=="work132" or id=="invasion131" or id=="commissions_detail" or id=="depth_map" or id=="recipes" or id in ["calendar","festivals","energy","dev_testing","architecture","architecture_details","architecture_plan","architecture_style"] or id in ["guidance","hearth","inventory","equipment","roster","help","disciplines","letter","fieldwork","handworks","house_build","wayfinding","homestead","household_freight","storage","pause","settings","build_status","ivar_welcome","world_map","basin_map","gate","conversation","anniversary","lesson","social","commission","claim_stories","field_notes","pinewood","road_order","road_kitchen"]
  if id in ["camera_controls","cottage_grounds"]:menu_paused=true
  if id in ["collections141","restoration139","campaign138","lodge_talk","great_claim102","frontier103","frontier_archive103","traditions126","hearth126","eight126","claim127","friend130"]:menu_paused=true
  panel_id=id;panel.visible=true;menu_shade.color=Color(.025,.04,.045,.18 if id=="conversation" else .45);menu_shade.visible=true
@@ -1375,6 +1376,7 @@ func open_panel(id:String,remember:bool=true):
   "handworks":handworks.panel()
   "cottage_grounds":HoldClaimYard.menu(self)
   "homestead":surface.home_panel()
+  "household_freight":HoldEstateFreight.panel(surface.architecture.room_blueprints)
   "letter":HoldLetters.panel(self)
   "house_build":surface.house.panel()
   "wayfinding":surface.guide_panel()

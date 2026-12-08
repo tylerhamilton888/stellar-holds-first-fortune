@@ -61,8 +61,9 @@ static func book(a):
  var g=a.g;var b=a.nearby()
  HoldTimberWing.menu(g)
  action(g,g.panel_body,"Plan Your Holding",func():a.room_planning=true;g.refresh_panel())
- if not b.is_empty() and (not a.browse_only or a.interior()):
+ if not b.is_empty() and not a.browse_only:
   renovation(a,b);return
+ action(g,g.panel_body,"Build piece by piece — floors, walls and roofs",func():g.open_panel("house_build"))
  var tabs=g.row(g.panel_body)
  tab(g,tabs,"All plans",a.collection=="all",func():a.collection="all";g.refresh_panel())
  for id in HoldArchitectureStyles.FAMILIES:
@@ -81,7 +82,7 @@ static func book(a):
   g.label(box,"%d floor%s · %s" % [p.rooms.size(),"s" if p.rooms.size()>1 else "",HoldBuildingPlans.category_label(id)],14,Color("a8b9b6"))
   action(g,box,"Choose plan",func():a.select_plan(id))
  if cards.get_child_count()==0:g.label(g.panel_body,"No researched building plans in this style. Choose All plans or learn more building research in Skills.",15)
- action(g,g.panel_body,"Build piece by piece · floors, walls and roofs",func():g.open_panel("house_build"))
+
 static func renovation(a,b:Dictionary):
  if HoldFrontier103.public_building(b):
   var g=a.g
@@ -109,7 +110,7 @@ static func renovation(a,b:Dictionary):
  action(g,tools,"Workstations & storage",func():g.open_panel("handworks"))
  action(g,tools,"Move furniture",a.s.move_nearby_furnishing)
  action(g,tools,"Recover furniture",a.s.recover_decor)
- var floor_button=action(g,tools,"Add upper floor" if b.rooms.size()<5 else "Five floors · complete",a.add_floor,b.rooms.size()<5 and g.state.afford(a.floor_cost(b)))
+ var floor_button=action(g,tools,"Add upper floor · "+HoldData.cost_text(a.floor_cost(b)) if b.rooms.size()<5 else "Five floors · complete",a.add_floor,b.rooms.size()<5 and g.state.afford(a.floor_cost(b)))
  floor_button.tooltip_text=HoldData.cost_text(a.floor_cost(b))+" · clear a stair landing on every floor"
  if not a.interior():
   var fee={"stone":24*b.rooms.size(),"wood":16*b.rooms.size()}
@@ -171,7 +172,7 @@ static func style_page(a):
  g.label(g.panel_body,"Mix any architectural style. The original frontage remains unchanged; finishes cover rooms, new partitions and additions. Existing furniture and painted floor tiles stay in place.",14,Color("a8b9b6"))
 static func furniture(a):
  var g=a.g;var tabs=g.row(g.panel_body)
- var groups={"Hearth":["hearthkeeper_table","double_bed","bed","hearth","hearth_table","tea_table","table","chair","pantry","counter","serving_counter","ancestral_shrine"],"Study & storage":["chest","desk","bookcase","lamp","orrery","notice_board"],"Workshop":["anvil","worktable","pressure_manifold","training_rack"],"Stonework":["stone_pillar","royal_pillar","royal_throne","royal_arch","royal_brazier","oath_stone"],"Roadside":["runestone","signpost","road_lantern","barrel","crate","plinth"]}
+ var groups={"Essentials":["bed","lamp","chest"],"Hearth":["hearthkeeper_table","double_bed","bed","hearth","hearth_table","tea_table","table","chair","pantry","counter","serving_counter","ancestral_shrine"],"Study & storage":["chest","desk","bookcase","lamp","orrery","notice_board"],"Workshop":["anvil","worktable","pressure_manifold","training_rack"],"Stonework":["stone_pillar","royal_pillar","royal_throne","royal_arch","royal_brazier","oath_stone"],"Roadside":["runestone","signpost","road_lantern","barrel","crate","plinth"]}
  for key in groups:tab(g,tabs,"Home furniture" if key=="Hearth" else key,a.details_group==key,func():a.details_group=key;g.refresh_panel())
  g.label(g.panel_body,"Choose a piece, then place it on the grid. Keep doors, stairs and work approaches clear.",14,Color("b8c5bc"))
  var cards=grid(g.panel_body,3)

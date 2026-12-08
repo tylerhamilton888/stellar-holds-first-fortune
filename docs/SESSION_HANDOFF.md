@@ -1,8 +1,8 @@
 # Stonebridge · 0.125.4
 
-Review the player [before and after](stonebridge-playtest/player-contact.mp4). The two takes use the same 24 fps input replay. The `mining`, `forge147` and `frontier103` cases cover contact, loaded reversals, and cancelable arrival poses at the hearth, Borin and the cottage door.
+[Building book and archive comparisons](ESTABLISHED_HOLD.md). The replay selected a plan, placed a bed, extended the named cottage, opened household freight and walked through the archive. Keyboard and mouse Back restored card focus. In quiet interiors, fade the bottom control reminder after a few idle seconds and bring it back on approach to an interaction. Compare the landing with its location label hidden.
 
-For the previous environment pass, play the [first coal recording](stonebridge-playtest/first-coal.mp4). The test driver in `tests/record_first_coal.gd` starts at the Old Workings door with Borin’s coal errand active. It walks to the generated seam, holds the pick, lifts the freed chunk and carries it past the benches. The source cases are `mining`, `opening146`, `forge147` and `frontier103`.
+Review the player [before and after](stonebridge-playtest/player-contact.mp4). The two takes use the same 24 fps input replay. The `mining`, `forge147` and `frontier103` cases cover contact, loaded reversals, and cancelable arrival poses at the hearth, Borin and the cottage door.
 
 Next-build scene art uses the communal forge’s grip and smith markers, two depth layers for timber crossings, contact shadows in the Old Workings and painted wear along Pinewood’s existing routes. The four firing poses are captured in `forge147`, the near-rail walk in `frontier103`, and both mine and forest entrances in `opening146`.
 
