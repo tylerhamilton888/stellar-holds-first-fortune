@@ -1,5 +1,7 @@
 # Stonebridge · 0.125.4
 
+For the next art review, play the [first coal recording](stonebridge-playtest/first-coal.mp4). The test driver in `tests/record_first_coal.gd` starts at the Old Workings door with Borin’s coal errand active. It walks to the generated seam, holds the pick, lifts the freed chunk and carries it past the benches. The source cases are `mining`, `opening146`, `forge147` and `frontier103`.
+
 Next-build scene art uses the communal forge’s grip and smith markers, two depth layers for timber crossings, contact shadows in the Old Workings and painted wear along Pinewood’s existing routes. The four firing poses are captured in `forge147`, the near-rail walk in `frontier103`, and both mine and forest entrances in `opening146`.
 
 [Windows 0.125.4](https://github.com/tylerhamilton888/stellar-holds-first-fortune/releases/tag/v0.125.4) is published from `d996e81623a3`. [Source PR](https://github.com/tylerhamilton888/stellar-holds-first-fortune/pull/202) · [Release verification](https://github.com/tylerhamilton888/stellar-holds-first-fortune/actions/runs/45088282778) · [Published hashes](CURRENT_STATUS.md)

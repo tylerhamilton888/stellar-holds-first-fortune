@@ -166,7 +166,7 @@ static func tick(g,dt:float):
 static func actors(g)->Array:
  if not crew_ready(g):return []
  var c=data(g).crew
- return [{"p":Vector2(c.p[0],c.p[1]),"kind":"firstshift","role":"hauler"},{"p":Vector2(364,225),"kind":"firstshift","role":"mason"}]
+ return [{"p":Vector2(c.p[0],c.p[1]),"kind":"firstshift","role":"hauler"},{"p":g.handworks.pos(station(g,"crewbench"))+Vector2(-16,-34),"kind":"firstshift","role":"mason"}]
 static func profile_for(mason:bool)->Dictionary:
  var p=HoldAppearance.defaults();p.sculpt=4 if mason else 1;p.hair_color=6 if mason else 3;p.beard_color=p.hair_color;p.cloth_color=5 if mason else 4
  return p

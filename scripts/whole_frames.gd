@@ -62,6 +62,7 @@ static func data():
 static func identity(p:Dictionary)->String:return ("female" if p.gender else "male")+str(int(p.sculpt))
 static func descriptor(p:Dictionary,d:Vector2,walking:bool,time:float,action:String,phase:float)->Dictionary:
  data()
+ if action in ["lift_coal","carry_coal"]:action=action.replace("coal","stone")
  if not walking and action in ["","town_walk"]:return Hands.descriptor(p,d,time,action,phase)
  if HoldStoryWorld105.has_profile(p,action):return HoldStoryWorld105.descriptor(p,d,walking,time,action,phase,metadata)
  var view=HoldDirectional.view(d);var key=posmod(int(time/CYCLE*4),4)
@@ -178,10 +179,21 @@ static func register_boot_contact(img:Image,frame:Dictionary,index:int):
    ink=ink.darkened(.18*lift/(h*.072)*smoothstep(0.,.10*h,float(y)))
    img.set_pixel(x,ankle+y,ink)
 
-static func texture(p:Dictionary,sheet:String,index:int,full:bool=false)->Texture2D:
+# The stone is painted between the palms in each whole figure. Repigment the
+# neutral facets within its frame registration, preserving skin, beard and cuffs.
+static func coal_region(index:int,size:Vector2)->Rect2:
+ var ratio:Rect2
+ if index in range(44,48):
+  ratio=[Rect2(.51,.48,.49,.52),Rect2(.48,.33,.52,.49),Rect2(.47,.19,.53,.45),Rect2(.54,0,.46,.40)][index-44]
+ else:
+  var view=int((index-96)/4)
+  ratio=Rect2(.61,0,.39,.36) if view<2 else Rect2(0,0,.43,.36)
+ return Rect2(ratio.position*size,ratio.size*size)
+
+static func texture(p:Dictionary,sheet:String,index:int,full:bool=false,coal:bool=false)->Texture2D:
  data()
  if sheet.begins_with(Hands.FIXED):return Hands.fixed_frame(sheet.trim_prefix(Hands.FIXED),index)
- var key=cache_key(p,sheet,index,full)
+ var key=cache_key(p,sheet,index,full)+(":coal1" if coal else "")
  if cache.has(key):return cache[key]
  if not full:
   var path=disk_path(key)
@@ -206,6 +218,7 @@ static func texture(p:Dictionary,sheet:String,index:int,full:bool=false)->Textur
  # Preserve shading inside each painting, but use the same hair material when
  # changing source sheets. Calibration is measured from reserved hair pigment.
  var fixed_colors=sheet.begins_with(HoldStoryWorld105.PREFIX)
+ var load_region=coal_region(index,img.get_size()) if coal else Rect2()
  var calibration=[1,1] if fixed_colors else pigment[sheet][index]
  for y in (0 if fixed_colors else img.get_height()):
   for x in img.get_width():
@@ -214,7 +227,10 @@ static func texture(p:Dictionary,sheet:String,index:int,full:bool=false)->Textur
    # Purple includes red-violet shadows and nearly neutral highlights. HSV
    # cutoffs excluded both. Resolve the source pigment before resampling so
    # filtering cannot blend unconverted purple into skin or transparent edges.
-   if c.r>c.g and c.b>c.g:
+   if coal and load_region.has_point(Vector2(x,y)) and c.s<.30 and absf(c.r-c.g)<.105 and not (c.b>c.g and c.r>c.g):
+    var value=c.v*(.36+.31*smoothstep(.54,.91,c.v))
+    c=Color(value*.89,value*.93,value,c.a)
+   elif c.r>c.g and c.b>c.g:
     var pigment=minf(c.r-c.g,c.b-c.g)
     var coverage=clampf(2.0*(c.b-c.g)/maxf(c.r-c.g,1.0/255.0),0,1)*clampf(pigment*64.0,0,1)
     var clean=Color(c.r,c.g,minf(c.b,c.g),c.a)
@@ -241,7 +257,7 @@ static func paint(n:Node2D,at:Vector2,p:Dictionary,d:Vector2,walking:bool,time:f
  var sample_time=float(n.get("clock")) if not walking and action in ["","town_walk"] and "clock" in n else time
  var a=descriptor(p,d,walking,sample_time,action,phase)
  n.draw_set_transform(at,0,Vector2(-1 if d.x<-.3 else 1,1)*zoom)
- var figure=texture(p,a.sheet,a.index,zoom>2)
+ var figure=texture(p,a.sheet,a.index,zoom>2,action in ["lift_coal","carry_coal"])
  n.draw_texture_rect(figure,a.destination,false)
  if action=="hold_supply" and a.view<2:
   var bar=n.get("hotbar")

@@ -116,7 +116,8 @@ static func draw_furnace(g,p:Vector2):
  if first_firing(g) and g.opening_scene.step==0:
   heat_level=lerpf(.06,1.0,smoothstep(.40,1.9,g.opening_scene.age))
  var pulse=(.8+.2*sin(g.clock*3.1))*heat_level
- if first_firing(g) and HoldLivingForges148.bellows_pose(g)==1:pulse=minf(1.0,pulse+.24)
+ var draft=HoldLivingForges148.air_blast(g)
+ pulse=minf(1.0,pulse+.35*draft)
  g.draw_texture_rect(HoldAmbientProps.glow_texture(),Rect2(p+Vector2(-76,-94),Vector2(152,81)),false,Color(1,.82,.52,pulse))
  for i in 3:
   var center=p+Vector2(-30+i*30,-73)
@@ -125,7 +126,7 @@ static func draw_furnace(g,p:Vector2):
  # Small ember seams stay inside the painted coal bed; cold saves draw none.
  for i in 17:
   var ember=p+Vector2(-49+fposmod(i*19.7,98),-78+fposmod(i*7.3,12))
-  var heat=(.65+.25*sin(g.clock*2.8+i*1.7))*heat_level
+  var heat=minf(1.0,(.65+.25*sin(g.clock*2.8+i*1.7))*heat_level+.48*draft)
   g.draw_circle(ember,1.4,Color(.85,.19,.025,heat))
   g.draw_circle(ember+Vector2(0,-.3),.65,Color(1,.63,.13,heat))
 static func display_position(g)->Vector2:

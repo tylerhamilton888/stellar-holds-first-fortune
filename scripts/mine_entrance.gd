@@ -101,6 +101,18 @@ static func blocks(w,p:Vector2,z:int)->bool:
  return false
 static func inside_prop(w)->Dictionary:
  return {"p":inside_position(w),"kind":"entryway144","open":true,"name":"SURFACE","side":false}
+# Carry the original painting's floor past the sill. The outside edge fades
+# into the excavated floor, while the first course stays under the jambs.
+static func threshold_floor(n,p:Vector2,daylight:bool):
+ var art=DAYLIGHT if daylight else DRIFT
+ var floor_y=.91 if daylight else .88
+ var ramp=PackedVector2Array([p+Vector2(-40,-5),p+Vector2(39,-5),p+Vector2(49,18),p+Vector2(35,37),p+Vector2(-39,42),p+Vector2(-50,17)])
+ var uv=PackedVector2Array([Vector2(.32,floor_y-.05),Vector2(.68,floor_y-.05),Vector2(.68,floor_y),Vector2(.61,.96),Vector2(.37,.96),Vector2(.32,floor_y)])
+ var tone=Color("dbbb89") if daylight else Color("a4a3aa")
+ n.draw_polygon(ramp,PackedColorArray([tone,tone,Color(tone,.48),Color(tone,0),Color(tone,0),Color(tone,.42)]),uv,art)
+ if daylight:
+  n.draw_texture_rect(HoldAmbientProps.glow_texture(),Rect2(p+Vector2(-55,-14),Vector2(111,73)),false,Color(1,.89,.66,.48))
+
 static func draw_inside(n,o:Dictionary):
  var p:Vector2=o.p
  # Side headings use an oblique wall face; the posts stay upright in both views.
@@ -108,8 +120,10 @@ static func draw_inside(n,o:Dictionary):
   if o.get("floor_stair", false):
    HoldMasonryArt.stairs(n, p - Vector2(0, 24), p + Vector2(0, 22))
   elif o.kind == "entryway144":
+   if o.get("floor",true):threshold_floor(n,p,true)
    paint(n, p, DAYLIGHT, 180, Vector2(0.5, 0.91))
   else:
+   if o.get("floor",true):threshold_floor(n,p,false)
    paint(n, p, DRIFT, 174, Vector2(0.51, 0.91))
   return
  var edge=Vector2(.44,.9) if o.get("side",false) else Vector2.RIGHT

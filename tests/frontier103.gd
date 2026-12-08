@@ -105,7 +105,14 @@ func run():
  check(g.surface.place(Vector2(2380,1020)) and s.count("wood")==wood-3 and s.count("stone")==stone-2,"Placing the bedside lantern charges its normal cost once")
  check(g.notice=="Standing lantern placed.","The successful build replaces the placement instructions")
  var minute=HoldCalendar.data(s).minute;HoldCalendar.data(s).minute=1260.0
- await snap("cottage-bedside-lantern");HoldCalendar.data(s).minute=minute
+ await snap("cottage-bedside-lantern")
+ g.surface.house.view.cooldown=0;at(Vector2(2300,1070));key(KEY_E);settle()
+ check(not g.surface.house.view.inside(),"The cottage door opens onto the landing after dark")
+ at(Vector2(2300,1180));await snap("cottage-landing-night")
+ Input.action_press("up");await frames(15);Input.action_release("up")
+ g.surface.house.view.cooldown=0;key(KEY_E);settle()
+ check(g.surface.house.view.inside() and not HoldFrontier103.cottage_needs_light(s),"Return from the night path to the furnished, lit cottage")
+ HoldCalendar.data(s).minute=minute
  check(not HoldFrontier103.cottage_needs_light(s),"The bedside suggestion clears when the cottage is lit")
  g.save_game();g.start_game(true);settle();s=g.state;d=HoldFrontier103.data(s);a=g.surface.architecture
  check(not HoldFrontier103.cottage_needs_light(s) and s.surface.decor.any(func(f):return f.area=="claim" and f.kind=="lamp" and f.x==2380),"The placed lamp and completed home suggestion survive reload")

@@ -6,6 +6,8 @@
 
 The next source build adds Borin’s first-firing poses, painted timber bridges, mining equipment contact shadows and wheel ruts on the Pinewood haul road. [Gameplay captures](stonebridge-playtest/first-day-art.png)
 
+The Old Workings entrance now opens onto a worn sill. Watch the player strike the coal face, lift the chunk and carry it through the bay in the [1280 × 720 recording](stonebridge-playtest/first-coal.mp4). Borin’s bellows compress at a fixed nozzle as the coals brighten, and worn stone joins the starter cottage steps to the porch road.
+
 ## Player walking animation
 
 The near and far boots exchange support in an eight-pose cycle with empty hands, the starting pick and the other hotbar equipment. Watch both feet on level ground, especially sideways and towards the camera. The two columns in the [gameplay recording](stonebridge-playtest/walk-0.125.4.mp4) follow the same walking inputs at the same speed. We also replayed all 260 movement samples using the PCK extracted from the Windows candidate.
