@@ -1,5 +1,7 @@
 # Stonebridge playtest
 
+- In an established save, ask a new player to furnish a room. Then hide the location label on the survey hall landing and ask what work happens upstairs. [Comparison captures](ESTABLISHED_HOLD.md)
+
 - Compare the [player animation takes](stonebridge-playtest/player-contact.mp4). Watch the pick tip, the supporting shoulder on the left turn, and the leading boot when stopping. Try approaching Borin or the cottage from the side and immediately walking away.
 - Watch the [coal errand](stonebridge-playtest/first-coal.mp4) at normal size with the prompts covered. Ask the player to point out the pick impact, the released chunk and the moment its weight reaches the shoulder. Walk the cottage approach again at dusk.
 - Watch the first firing with the caption covered. Ask the player when Borin presses the handle and when his hands feel the heat. At the Pinewood fork, ask which route the loaded carts use.

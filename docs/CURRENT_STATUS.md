@@ -4,6 +4,8 @@
 
 ## Next source build
 
+The homestead book opens with illustrated Build, Furnish and Renovate entries. The upper archive has an open register at the visitor desk. [Matched 1280 × 720 captures and verification](ESTABLISHED_HOLD.md).
+
 The next source build adds Borin’s first-firing poses, painted timber bridges, mining equipment contact shadows and wheel ruts on the Pinewood haul road. [Gameplay captures](stonebridge-playtest/first-day-art.png)
 
 The Old Workings entrance now opens onto a worn sill. Watch the player strike the coal face, lift the chunk and carry it through the bay in the [1280 × 720 recording](stonebridge-playtest/first-coal.mp4). Borin’s bellows compress at a fixed nozzle as the coals brighten, and worn stone joins the starter cottage steps to the porch road.

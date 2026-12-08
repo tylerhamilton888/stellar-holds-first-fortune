@@ -1,6 +1,6 @@
 extends RefCounted
 const RECORDS="room:records_loft"
-const RECORD_DESK=Vector2(610,415)
+const RECORD_DESK=Vector2(518,427)
 const OFFICE_STAIR=Vector2(550,495)
 const ORDINARY=Rect2(160,260,640,385)
 
@@ -30,14 +30,16 @@ static func fit_loft(items:Array):
 
 static func records()->Array:
  var result=[]
- for entry in [["bookcase",360,332],["bookcase",410,332],["bookcase",465,332],["desk",RECORD_DESK.x,RECORD_DESK.y],["chair",650,445],["lamp",659,365]]:
-  result.append({"kind":"furnishing","furnishing":entry[0],"p":Vector2(entry[1],entry[2])})
+ for entry in [["bookcase",391,332],["bookcase",450,332],["bookcase",535,354],["archive_desk",RECORD_DESK.x,RECORD_DESK.y],["chair",522,387],["lamp",566,413]]:
+  result.append({"kind":"furnishing","furnishing":entry[0],"autoplace":false,"p":Vector2(entry[1],entry[2])})
  return result
 
 static func upgrade_public(s,instances:Array):
  if not HoldFrontier103.active(s):return
  var town=HoldFrontier103.data(s)
- if town.get("room_proportions",0)>=1:return
+ if town.get("room_proportions",0)>=1:
+  if not town.get("archive_reading_desk",false):fit_archive(s,town)
+  return
  town.room_proportions=1
  for b in instances:
   if not HoldFrontier103.public_building(b) or b.plan not in ["frontier_office","frontier_forge"]:continue
@@ -68,3 +70,24 @@ static func upgrade_public(s,instances:Array):
    for item in furnishings:
     s.surface.decor.append({"area":upper,"kind":item.furnishing,"x":item.p.x,"y":item.p.y,"z":0,"fixed":true})
   b.fitted_rooms=true
+
+# Only the recognizable fixed municipal set is eligible for rearrangement.
+static func fit_archive(s,town:Dictionary):
+ var id=str(town.get("buildings",{}).get("survey",""))
+ if id.is_empty():return
+ var area=HoldBuildingPlans.room_id(id,1)
+ var props=s.surface.decor.filter(func(f):return f.area==area)
+ if props.is_empty():return
+ town.archive_reading_desk=true
+ var original=[["bookcase",440,332],["bookcase",602,332],["bookcase",494,332],["desk",610,415],["chair",650,445],["lamp",659,365]]
+ if props.size()!=original.size():return
+ if s.surface.chests.values().any(func(c):return c.area==area):return
+ var matched=[]
+ for spec in original:
+  var idx=props.find_custom(func(f):return f.get("fixed",false) and int(f.get("z",0))==0 and f.kind==spec[0] and Vector2(f.x,f.y)==Vector2(spec[1],spec[2]))
+  if idx<0:return
+  matched.append(props[idx])
+ var layout=records()
+ for i in matched.size():
+  matched[i].kind=layout[i].furnishing
+  matched[i].x=layout[i].p.x;matched[i].y=layout[i].p.y

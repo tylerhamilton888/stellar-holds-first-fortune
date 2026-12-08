@@ -67,7 +67,7 @@ func run():
  desk("survey");check(HoldMountain104.act(g,"examine"),"Edda begins authentication")
  check(not HoldMountain104.act(g,"translate"),"Two independent records required")
  desk("lodge");check(HoldMountain104.act(g,"family"),"Family registration can come first")
- reload();g.surface.enter(HoldFrontier103.room(g.state,"survey",1));settle();at(Vector2(690,575))
+ reload();g.surface.enter(HoldFrontier103.room(g.state,"survey",1));settle();at(HoldFrontier103.archive_access(g))
  check(HoldMountain104.act(g,"archive"),"Real upstairs archive verifies seal")
  check(not HoldMountain104.act(g,"archive"),"Archive evidence cannot repeat")
  desk("survey");var points=int(HoldGreatClaim102.data(g.state).points)

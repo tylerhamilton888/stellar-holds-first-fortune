@@ -1,6 +1,6 @@
 ## Next build · Stonebridge at work
 
-Choose Borin’s forge, your family cottage or paid stone work on your first morning. Ivar and J keep all three leads available. The forge bellows, mine, cottage path, bridges and Pinewood roads have new art. [Player animation comparison](stonebridge-playtest/player-contact.mp4)
+The homestead book has illustrated building actions and the upper archive has a working register. [Comparisons](ESTABLISHED_HOLD.md). Ivar offers three opening leads. [First-day art and animation](stonebridge-playtest/player-contact.mp4).
 
 ## 0.125.4 · Player walking animation
 

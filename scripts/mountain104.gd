@@ -65,7 +65,7 @@ static func act(g,action:String)->bool:
   "family":
    if q.stage==4 and not q.family and HoldFrontier103.near(g,"lodge"):q.family=true;done=true
   "archive":
-   if q.stage==4 and not q.archive and g.zone!="mine" and g.surface.area==HoldFrontier103.room(s,"survey",1) and g.player.distance_to(Vector2(690,575))<90:q.archive=true;done=true
+   if q.stage==4 and not q.archive and g.zone!="mine" and g.surface.area==HoldFrontier103.room(s,"survey",1) and g.player.distance_to(HoldFrontier103.archive_access(g))<90:q.archive=true;done=true
   "translate":
    if q.stage==4 and q.family and q.archive and not d.authenticated and HoldFrontier103.near(g,"survey") and HoldRestoration139.witnessed(s):
     var ledger=HoldGreatClaim102.data(s);var rival=int(HoldGreatClaim102.standings(s)[0][1]);var score=int(ledger.points)

@@ -155,7 +155,7 @@ static func work_areas(items:Array,source:String)->Array:
    result.append(["instrument",Rect2(p-Vector2(58,34),Vector2(116,56))])
   elif kind=="tea_table":
    result.append(["table",Rect2(p-Vector2(77,48),Vector2(154,90))])
-  elif kind=="desk" and (source in ["room:home","room:research","room:commission","room:clan_archive","room:records_loft","room:throne"] or source.begins_with("home:")):
+  elif kind in ["desk","archive_desk"] and (source in ["room:home","room:research","room:commission","room:clan_archive","room:records_loft","room:throne"] or source.begins_with("home:")):
    result.append(["desk",Rect2(p-Vector2(46,36),Vector2(92,67))])
   elif kind=="hearth" and source!="room:communal148":result.append(["fire",Rect2(p-Vector2(95,51),Vector2(190,126))])
  for key in rows:

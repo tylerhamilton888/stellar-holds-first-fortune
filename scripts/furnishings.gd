@@ -41,6 +41,7 @@ const ITEMS={
  "table":{"title":"Oak table","art":2,"size":Vector2(57,47),"base":Rect2(-26,-26,52,26),"cost":{"wood":3,"stone":2}},
  "chair":{"title":"Carved chair","art":3,"size":Vector2(25,35),"base":Rect2(-11,-13,22,13),"cost":{"wood":2}},
  "counter":{"title":"Tavern counter","art":4,"size":Vector2(108,60),"base":Rect2(-51,-27,102,27),"cost":{"wood":8,"stone":2}},
+ "archive_desk":{"title":"Archive register","base_kind":"desk","cost":{}},
  "desk":{"title":"Writing desk","art":5,"size":Vector2(66,53),"base":Rect2(-30,-27,60,27),"cost":{"wood":5,"stone":2}},
  "bookcase":{"title":"Low bookcase","art":6,"size":Vector2(50,44),"base":Rect2(-23,-14,46,14),"cost":{"wood":5,"stone":4}},
  "hearth":{"title":"Stone hearth","art":7,"size":Vector2(72,76),"base":Rect2(-32,-28,64,28),"cost":{"wood":2,"stone":12}},
@@ -82,7 +83,19 @@ static func draw(n:CanvasItem,p:Vector2,kind:String,tint:Color=Color.WHITE):
   var clock=n.get("clock")
   HoldAmbientProps.hearth(n,p,float(clock) if clock!=null else 0.0,tint)
  else:n.draw_texture_rect_region(ATLAS,silhouette(kind,p),CROPS[item.art],tint)
+ if kind=="archive_desk":draw_register(n,p,tint)
  for detail in ITEMS.get(kind,ITEMS.table).get("dressing",[]):draw(n,p+detail[1],detail[0],tint)
+static func draw_register(n:CanvasItem,p:Vector2,tint:Color):
+ # Two ruled leaves and a ribbon across the open register on the desk top.
+ var q=p+Vector2(-7,-41)
+ for side in [-1,1]:
+  var edge=Vector2(side*15,-3)
+  var page=PackedVector2Array([q,q+edge,q+edge+Vector2(4,10),q+Vector2(4,12)])
+  n.draw_colored_polygon(page,Color("dfca9a")*tint if side<0 else Color("f4dfae")*tint)
+  for line in [3,5,7]:
+   var start=q+Vector2(side*3+line*.3,line)
+   n.draw_line(start,start+Vector2(side*9,-2),Color("796345")*tint,0.8)
+ n.draw_line(q+Vector2(1,1),q+Vector2(6,14),Color("963f30")*tint,1.6)
 # Only the stone directly in front of a passing dwarf becomes translucent.
 static func draw_memorial(n:CanvasItem,rect:Rect2,tint:Color):
  var texture=preload("res://settlement/ground.gd").texture("memorial")
