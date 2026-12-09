@@ -1,6 +1,6 @@
 ## Next build · Stonebridge at work
 
-The homestead book has illustrated building actions and the upper archive has a working register. [Comparisons](ESTABLISHED_HOLD.md). Ivar offers three opening leads. [First-day art and animation](stonebridge-playtest/player-contact.mp4).
+Borin supplies both Old Workings benches with chisels after the first firing. The homestead book has illustrated actions and the archive a working register. [Comparisons](ESTABLISHED_HOLD.md). Ivar offers three opening leads. [First-day art and animation](stonebridge-playtest/player-contact.mp4).
 
 ## 0.125.4 · Player walking animation
 

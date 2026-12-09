@@ -144,6 +144,12 @@ static func context_hint(g)->String:
   if g.state.count("wood")<int(h.SPECS[kind].cost.get("wood",0)) and not data(g).kit:return "Short of timber? Ask Ivar for your worksite allowance · J keeps the lesson"
   return "Process another load for construction supplies · output goes into your pack"
  return "Shift+B · craft your "+h.SPECS[kind].name.to_lower()+" · green fits, right click cancels"
+static func has_borin_chisel(s,bench:Dictionary)->bool:
+ if bench.get("id","") not in ["firstshift:bench","firstshift:crewbench"]:return false
+ if not HoldLedger137.active(s) or not HoldLedger137.complete(s,"forge"):return false
+ # A restored forge in an older fortune has already supplied the mine.
+ return int(HoldCalendar.data(s).day)>=int(HoldLedger137.data(s).get("chisel_delivery_day",0))
+
 static func crew_ready(g)->bool:
  return active(g) and not station(g,"crewbench").is_empty() and not station(g,"crewrack").is_empty()
 static func tick(g,dt:float):
@@ -159,10 +165,14 @@ static func tick(g,dt:float):
    c.carry=rack.raw.pop_front();c.phase="deliver"
   elif c.phase=="deliver" and bench.job.is_empty():bench.job={"raw":c.carry,"progress":0.0};c.carry={};c.phase="fetch"
  if not bench.job.is_empty() and not (g.handworks.working and g.handworks.active_id==bench.id):
-  bench.job.progress=float(bench.job.progress)+dt*.22
+  var before=float(bench.job.progress)
+  bench.job.progress=before+dt*.22
+  if has_borin_chisel(g.state,bench) and int((before+.21)/.42)!=int((float(bench.job.progress)+.21)/.42) and g.handworks.pos(bench).distance_to(g.player)<450:
+   g.sound.effect("metal_1",-22)
   if float(bench.job.progress)>=1.26:
    var raw=bench.job.raw;var item=HoldHandworks.raw_item(raw)
-   bench.cargo[item]=int(bench.cargo.get(item,0))+int(raw.units);bench.job={};g.save_game()
+   var extra=1 if item=="stone" and has_borin_chisel(g.state,bench) else 0
+   bench.cargo[item]=int(bench.cargo.get(item,0))+int(raw.units)+extra;bench.job={};g.save_game()
 static func actors(g)->Array:
  if not crew_ready(g):return []
  var c=data(g).crew

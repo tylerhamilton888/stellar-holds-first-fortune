@@ -56,6 +56,7 @@ static func finish(g,id:String)->bool:
  if id=="winter":return HoldCampaign138.stock(g)
  if id=="forge":
   if not HoldFrontier103.near(g,"forge") or not g.state.finish_commission():return false
+  data(g.state).chisel_delivery_day=int(HoldCalendar.data(g.state).day)+1
   g.sound.set_context("forge");g.notify("Borin kindles the first firing. The communal forge is open · 65 crowns earned.")
  else:
   if not HoldGreatClaim102.contribute(g,id):return false
