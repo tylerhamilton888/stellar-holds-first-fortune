@@ -470,27 +470,31 @@ func vehicle_loads(f: Dictionary, p: Vector2):
 		var col = i % 4; var row = int(i / 4) % 2; var tier = int(i / 8)
 		var at = p + Vector2(7 + (col - 1.5) * 16, -34 + row * 8 - tier * 7)
 		raw_sprite(f.raw[i], at, 27)
-func paint_chisel(tip: Vector2):
-	var head = tip + Vector2(6,-16)
+func paint_chisel(tip: Vector2, shaft := Vector2(6,-16)):
+	var head = tip + shaft
 	g.draw_line(tip,head,Color("26313a"),5,true)
 	g.draw_line(tip,head,Color("bdc8c8"),2,true)
 	g.draw_line(head-Vector2(2,1),head+Vector2(3,1),Color("e5d4a3"),3,true)
 
 func draw_crew_stone(f: Dictionary, base: Vector2):
 	var progress = float(f.job.progress)
-	var contact = base + Vector2(-29,-27)
-	var finished = base + Vector2(2,-26)
-	if progress >= 1.09:
-		sprite(8,contact.lerp(finished,smoothstep(1.09,1.19,progress)),30)
+	var at = base + HoldFirstShift.STONE_BASE
+	if progress >= 1.075:
+		sprite(8,base + HoldFirstShift.block_position(progress),30)
+		HoldFirstShift.draw_front(g,base,progress)
 		return
-	var at = (base + Vector2(-23,2)).lerp(contact,smoothstep(0,.16,progress))
-	var turn = smoothstep(.64,.81,progress)
-	g.draw_set_transform(at-g.camera.round(),turn*.6)
-	raw_sprite(f.job.raw,Vector2.ZERO,30)
-	g.draw_set_transform(-g.camera.round())
-	var tip = at + Vector2(-3,-12)
+	if progress < .21:
+		HoldFirstShift.draw_load(g,base)
+	else:
+		var center = at - Vector2(0,10)
+		g.draw_set_transform(center-g.camera.round(),smoothstep(.64,.81,progress)*.5)
+		raw_sprite(f.job.raw,Vector2(0,10),21)
+		g.draw_set_transform(-g.camera.round())
+	var tip = base + HoldFirstShift.CHISEL_HEAD
 	var phase = fmod(progress,.42)/.42
-	if HoldFirstShift.has_borin_chisel(g.state,f):paint_chisel(tip)
+	if HoldFirstShift.has_borin_chisel(g.state,f):
+		paint_chisel(tip + Vector2(1,10),Vector2(-1,-10))
+	HoldFirstShift.draw_front(g,base,progress)
 	if phase >= .5 and phase < .8:
 		var travel = (phase-.5)/.3
 		for i in 3:
@@ -536,7 +540,7 @@ func draw_object(o: Dictionary):
 	for item in f.cargo:
 		for i in ceili(float(f.cargo[item]) / 20.0):
 			var at = o.p + Vector2((bundle % 3 - 1) * 19, -12 - int(bundle / 3) * 10)
-			if f.id == "firstshift:crewbench": at = o.p + Vector2(2+(bundle%2)*12,-26-int(bundle/2)*7)
+			if f.id == "firstshift:crewbench": at = o.p + Vector2(10+(bundle%2)*12,-26-int(bundle/2)*7)
 			if item in ["stone", "dressed_stone"]: sprite(8, at, 30)
 			else: HoldItemArt.draw(g, Rect2(at - Vector2(15, 24), Vector2(30, 24)), HoldItemArt.item_index(item), HoldItemArt.tint(item))
 			bundle += 1

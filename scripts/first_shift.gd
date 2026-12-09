@@ -154,7 +154,7 @@ static func crew_ready(g)->bool:
  return active(g) and not station(g,"crewbench").is_empty() and not station(g,"crewrack").is_empty()
 static func hauler_target(g,c:Dictionary)->Vector2:
  if c.phase=="fetch":return g.handworks.pos(station(g,"crewrack"))+Vector2(-60,-20)
- return g.handworks.pos(station(g,"crewbench"))+Vector2(-34,32)
+ return g.handworks.pos(station(g,"crewbench"))+HAULER_GRIP
 
 static func tick(g,dt:float):
  if not crew_ready(g) or g.panel_id!="":return
@@ -180,13 +180,65 @@ static func tick(g,dt:float):
    var raw=bench.job.raw;var item=HoldHandworks.raw_item(raw)
    var extra=1 if item=="stone" and has_borin_chisel(g.state,bench) else 0
    bench.cargo[item]=int(bench.cargo.get(item,0))+int(raw.units)+extra;bench.job={};g.save_game()
+# Coordinates are relative to the stonebreaker base, in unscaled world pixels.
+const STONE_BASE=Vector2(-20,-26)
+const CHISEL_HEAD=STONE_BASE+Vector2(-1,-18)
+const HAMMER_REACH=Vector2(36,-3)
+const PALM_REACH=Vector2(25,-20)
+const BLOCK_EDGE=Vector2(-11,-9)
+const HAULER_GRIP=Vector2(-35,15)
+const LEAN=Vector2(0,-9)
+static func block_position(progress:float)->Vector2:
+ return STONE_BASE.lerp(Vector2(10,-26),smoothstep(1.12,1.20,progress))
+
+static func mason_position(progress:float)->Vector2:
+ var stance=CHISEL_HEAD-HAMMER_REACH
+ var hands=block_position(progress)+BLOCK_EDGE-PALM_REACH
+ var reach=smoothstep(1.065,1.095,progress)*(1.-smoothstep(1.20,1.26,progress))
+ return stance.lerp(hands,reach)
+
 static func actors(g)->Array:
  if not crew_ready(g):return []
  var c=data(g).crew
- return [{"p":Vector2(c.p[0],c.p[1]),"kind":"firstshift","role":"hauler"},{"p":g.handworks.pos(station(g,"crewbench"))+Vector2(-55,1),"kind":"firstshift","role":"mason"}]
+ var bench=station(g,"crewbench")
+ var feet=g.handworks.pos(bench)+mason_position(float(bench.job.get("progress",0)))
+ return [{"p":Vector2(c.p[0],c.p[1]),"kind":"firstshift","role":"hauler"},{"p":feet,"kind":"firstshift","role":"mason"}]
 static func profile_for(mason:bool)->Dictionary:
  var p=HoldAppearance.defaults();p.sculpt=4 if mason else 1;p.hair_color=6 if mason else 3;p.beard_color=p.hair_color;p.cloth_color=5 if mason else 4
  return p
+static func hammer_phase(progress:float)->float:
+ var phase=fmod(progress,.42)/.42
+ return remap(phase,0.,.5,0.,.52) if phase<.5 else remap(phase,.5,1.,.52,1.)
+
+static func draw_front(g,base:Vector2,progress:float):
+ var placing=progress>=1.075
+ # Only the gripping arm and tool can pass over the lip. Keep the boots behind it.
+ var profile=HoldAppearance.normalized(profile_for(true))
+ var pose=HoldWholeFrames.descriptor(profile,Vector2(1,.45),false,0.,"push" if placing else "hammer",hammer_phase(progress))
+ var tex=HoldWholeFrames.texture(profile,pose.sheet,pose.index)
+ var dest:Rect2=pose.destination
+ var foreground=Rect2(-35,-80,120,64) if placing else Rect2(30,-80,60,88)
+ var visible=dest.intersection(foreground)
+ if not visible.has_area():return
+ var source=Rect2((visible.position-dest.position)/dest.size*tex.get_size(),visible.size/dest.size*tex.get_size())
+ var origin=base+mason_position(progress)
+ g.draw_texture_rect_region(tex,Rect2(origin+visible.position*.85,visible.size*.85),source)
+
+static func draw_load(g,base:Vector2):
+ # Trace the exposed stone from the hauler's last painted grip in atlas pixels.
+ var profile=HoldAppearance.normalized(profile_for(false))
+ var pose=HoldWholeFrames.descriptor(profile,Vector2.RIGHT,false,0.,"lift_stone",1.)
+ var texture=HoldWholeFrames.texture(profile,pose.sheet,pose.index)
+ var outline=PackedVector2Array([
+  Vector2(68,9),Vector2(78,2),Vector2(94,5),Vector2(108,15),Vector2(113,26),Vector2(110,39),
+  Vector2(103,45),Vector2(96,44),Vector2(89,51),Vector2(81,53),Vector2(76,47),Vector2(74,24)])
+ var points=PackedVector2Array()
+ var uv=PackedVector2Array()
+ for pixel in outline:
+  points.append(base+HAULER_GRIP+LEAN+(pose.destination.position+pixel*pose.scale)*.85)
+  uv.append(pixel/pose.rect.size)
+ g.draw_colored_polygon(points,Color.WHITE,uv,texture)
+
 static func draw(g,o:Dictionary,offset:Vector2):
  var c=data(g).crew;var bench=station(g,"crewbench");var mason=o.role=="mason"
  var profile=profile_for(mason)
@@ -196,20 +248,25 @@ static func draw(g,o:Dictionary,offset:Vector2):
  var walking=not mason and o.p.distance_to(target)>2
  var aim=Vector2(1,.45) if mason else (target-o.p).normalized() if walking else Vector2.DOWN
  var progress=float(bench.job.get("progress",0))
- var phase=fmod(progress,.42)/.42
  var lowering=float(c.get("lowering",0)) if carrying else 0.
- if lowering>0:aim=Vector2(.8,-.45)
- var placing=working and progress>=1.09
- var step_out=0.0
- if placing:
-  var reach=smoothstep(1.09,1.19,progress)
-  step_out=26.*reach*(1.-smoothstep(1.19,1.26,progress))
-  aim=Vector2(1,.3);working=false
- var action="push" if placing else "hammer" if working else "lift_stone" if lowering>0 else "carry_stone" if carrying else "town_walk"
- var pose_phase=phase if working else 1.-smoothstep(0.,.65,lowering) if lowering>0 else 1.
- HoldDrawnAnimation.paint(g,o.p+offset+Vector2(step_out,0),profile,aim,walking,float(c.gait),.85,offset,action,pose_phase)
+ if lowering>0:aim=Vector2.RIGHT
+ var placing=working and progress>=1.075
+ var action="town_walk"
+ if placing:action="push"
+ elif working:action="hammer"
+ elif lowering>0:action="lift_stone"
+ elif carrying:action="carry_stone"
+ # Register the painted impact frame on the same half-beat as metal and chips.
+ var pose_phase=1.
+ if working and not placing:
+  pose_phase=hammer_phase(progress)
+ var feet=o.p
+ if lowering>0:
+  feet=feet.lerp(g.handworks.pos(bench)+HAULER_GRIP+LEAN,smoothstep(0.,.45,lowering))
+ elif not mason and not bench.job.is_empty():
+  feet+=LEAN*(1.-smoothstep(0.,.06,progress))
+ HoldDrawnAnimation.paint(g,feet+offset,profile,aim,walking,float(c.gait),.85,offset,action,pose_phase)
  g.draw_set_transform(offset)
- if working:HoldDrawnAnimation.work_foreground(g,o.p,profile,aim,.85,offset,"hammer",phase)
 
 static func panel(g):
  var s=g.state;var q=HoldOnboarding.ensure(s)
