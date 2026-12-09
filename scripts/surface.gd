@@ -307,7 +307,7 @@ func clear_with_obstacles(a:Vector2,b:Vector2,solids:Array)->bool:
 func use():
  var p=nearest()
  if p.is_empty():g.notify("Walk to a doorway, signpost, chest or workstation and press E.");return
- if p.action.begins_with("household_note:"):world.speech=HoldHouseholds.note(p.action.trim_prefix("household_note:"));world.speech_until=g.clock+18;g.notify(world.speech);return
+ if p.action.begins_with("household_note:"):world.speech=HoldHouseholds.note(p.action.trim_prefix("household_note:"));world.speech_until=g.clock+18;g.notify(p.name);return
  if p.action.begins_with("ward_notice:"):g.notify(HoldWardDesign.notice(p.action.trim_prefix("ward_notice:")));world.speech=HoldWardDesign.notice(p.action.trim_prefix("ward_notice:"));world.speech_until=g.clock+18;return
  if p.action.begins_with("terrace:"):g.notify("Walk along the Great Stair · movement stays in your hands.");return
  if walk_stair(p):g.notify(stair_hint(p));return

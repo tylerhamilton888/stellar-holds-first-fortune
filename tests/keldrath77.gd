@@ -41,6 +41,8 @@ func run():
  s.enter("crownward");settle();at(Vector2(350,465));key(KEY_E);settle()
  check(s.area==HoldHouseholds.ARCHIVE,"Former closed frontage opens the Hall of Names")
  at(Vector2(590,445));key(KEY_E);check(s.world.speech.contains("Nine family hearths"),"Household archive has a readable local purpose")
+ await snap("household-register")
+ check("unfinished work" in s.world.speech and "unfinished work" not in g.footer.text,"The Hall of Names keeps the full register in the reading panel")
  s.world.speech="";at(Vector2(480,450));await snap("hall-of-names")
  at(Vector2(480,610));key(KEY_E);settle();check(s.area=="crownward","Archive returns to its own Crownward doorstep")
  for room in ["room:research","room:commission"]:

@@ -387,7 +387,8 @@ func speech_overlay():
   if (line+word).length()>52:lines.append(line);line=""
   line+=word+" "
  if line!="":lines.append(line)
- var r=Rect2(28,87,410,26+lines.size()*20)
+ var top=maxf(87,g.objectives.get_rect().end.y+8) if g.objectives.is_visible_in_tree() else 87.0
+ var r=Rect2(28,top,410,26+lines.size()*20)
  g.draw_style_box(stone_style(Color("18373c")),r)
  for i in lines.size():HoldSurface.A.text(g,r.position+Vector2(13,24+i*20),lines[i],14,Color("e4d4b0"))
 
