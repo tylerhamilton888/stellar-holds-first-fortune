@@ -476,6 +476,27 @@ func paint_chisel(tip: Vector2):
 	g.draw_line(tip,head,Color("bdc8c8"),2,true)
 	g.draw_line(head-Vector2(2,1),head+Vector2(3,1),Color("e5d4a3"),3,true)
 
+func draw_crew_stone(f: Dictionary, base: Vector2):
+	var progress = float(f.job.progress)
+	var contact = base + Vector2(-29,-27)
+	var finished = base + Vector2(2,-26)
+	if progress >= 1.09:
+		sprite(8,contact.lerp(finished,smoothstep(1.09,1.19,progress)),30)
+		return
+	var at = (base + Vector2(-23,2)).lerp(contact,smoothstep(0,.16,progress))
+	var turn = smoothstep(.64,.81,progress)
+	g.draw_set_transform(at-g.camera.round(),turn*.6)
+	raw_sprite(f.job.raw,Vector2.ZERO,30)
+	g.draw_set_transform(-g.camera.round())
+	var tip = at + Vector2(-3,-12)
+	var phase = fmod(progress,.42)/.42
+	if HoldFirstShift.has_borin_chisel(g.state,f):paint_chisel(tip)
+	if phase >= .5 and phase < .8:
+		var travel = (phase-.5)/.3
+		for i in 3:
+			var chip = tip + Vector2(6+i*5,-9+i*2)*travel + Vector2.DOWN*8*travel*travel
+			g.draw_line(chip,chip+Vector2(2,1),Color("d3c2a2"),2)
+
 func draw_object(o: Dictionary):
 	if o.has("bedrail") or o.has("bedmat") or o.has("sun") or o.has("porch_sill"):preload("res://settlement/rooms.gd").home_paint(g,o);return
 	if o.has("work_floor"):workshop.ground();return
@@ -515,10 +536,14 @@ func draw_object(o: Dictionary):
 	for item in f.cargo:
 		for i in ceili(float(f.cargo[item]) / 20.0):
 			var at = o.p + Vector2((bundle % 3 - 1) * 19, -12 - int(bundle / 3) * 10)
+			if f.id == "firstshift:crewbench": at = o.p + Vector2(2+(bundle%2)*12,-26-int(bundle/2)*7)
 			if item in ["stone", "dressed_stone"]: sprite(8, at, 30)
 			else: HoldItemArt.draw(g, Rect2(at - Vector2(15, 24), Vector2(30, 24)), HoldItemArt.item_index(item), HoldItemArt.tint(item))
 			bundle += 1
 	if not f.job.is_empty():
+		if f.id == "firstshift:crewbench" and raw_item(f.job.raw) == "stone":
+			draw_crew_stone(f,o.p)
+			return
 		var resident_working = HoldWorkplace98.is_working(g, str(f.id))
 		var work_side = -1 if resident_working or f.id == "firstshift:crewbench" or g.player.x <= f.x else 1
 		var work_at = o.p + Vector2(work_side * 26, -34) if ((working and active_id == f.id) or resident_working or f.id == "firstshift:crewbench") and f.kind == "breaker" else o.p + Vector2(0, -27)

@@ -1,6 +1,6 @@
 # Stonebridge · 0.125.4
 
-After the first firing, visit the Old Workings entrance bay the next morning. Borin's two chisels each yield one extra stone per ordinary stone load. The western bench pays into the player's pack and the eastern mason stocks the crew bench. Previously restored forges already have the tools. Run `forge147` and `firstshift`.
+After the first firing, visit the Old Workings entrance bay the next morning. Borin's two chisels each yield one extra stone per ordinary stone load. The western bench pays into the player's pack and the eastern mason stocks the crew bench. Previously restored forges already have the tools. Run `forge147` and `firstshift`. `tests/record_stonebreaker.gd` captures ten seconds at 24 fps, from the hauler’s delivery through the mason’s strikes to the dressed block on the crew bench.
 
 [Building book and archive comparisons](ESTABLISHED_HOLD.md). The replay selected a plan, placed a bed, extended the named cottage, opened household freight and walked through the archive. Keyboard and mouse Back restored card focus. In quiet interiors, fade the bottom control reminder after a few idle seconds and bring it back on approach to an interaction. Compare the landing with its location label hidden.
 
