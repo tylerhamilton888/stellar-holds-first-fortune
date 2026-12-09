@@ -373,3 +373,13 @@ static func archive_panel(g):
  g.label(g.panel_body,"The charter reserves hereditary allowances for authenticated ancestral rights. No claimant may certify their own evidence. Work marks remain separately recorded; equal totals require a public test of skill.",16)
  g.label(g.panel_body,"Household recognition records service to the settlement. Your own property is already yours; recognition does not confer the Thane's title. Homes, workshops and belongings remain attached to their households when the settlement's leadership changes.",16)
  g.button(g.panel_body,"Read the contribution ledger",func():g.open_panel("great_claim102"))
+ archive_leaf(g,"Read the old furnace roll","The first column names the hands. The second names the patrons. Halfway down, the second column falls blank. The firing dates run on for six more leaves.\n\nIvar’s note in the margin · “One copy says ‘the Makers withdrew.’ Another says ‘the makers went home.’ I’d give a good deal for the missing leaf.”")
+ archive_leaf(g,"Read a fragment of court law","“For a debt, restitution. For a quarrel over rank, let witnesses be heard. Reserve the Stillness for those who knowingly bring ruin upon their kin.”\n\nNo judgment is entered on the surviving page.")
+
+static func archive_leaf(g,title:String,entry:String):
+ var note=g.label(g.panel_body,entry,16)
+ note.hide()
+ var book=g.button(g.panel_body,title,func():
+  note.visible=not note.visible
+  if note.visible:g.menu_scroll.ensure_control_visible.call_deferred(note))
+ g.panel_body.move_child(book,note.get_index())

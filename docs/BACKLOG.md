@@ -1,5 +1,7 @@
 # Stonebridge playtest
 
+- Ask what the two copies in the Upper Archive imply. Check that new players can still verify the seal without opening either reading. For the late campaign playtest, see [internal story notes](lore/THE_CRAFTED_PEOPLE.md).
+
 - After relighting the forge, see whether a player remembers Borin's promise and finds the new chisels at Old Workings the following morning.
 
 - In an established save, ask a new player to furnish a room. Then hide the location label on the survey hall landing and ask what work happens upstairs. [Comparison captures](ESTABLISHED_HOLD.md)

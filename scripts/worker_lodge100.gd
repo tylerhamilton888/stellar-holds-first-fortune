@@ -72,7 +72,7 @@ static func panel(g):
  if index==0 and HoldFirstVisit99.data(g.state).get("rewarded",false) and not HoldFrontier103.active(g.state):
   text="'Good work. Your first twenty crowns are counted, and there's a little timber for your room. Your journal has the next leads when you're ready.'"
  if index in [1,2] and bool(g.get_meta("lodge_memorial_reply",false)):
-  text="Rurik rubs his shoulder. 'The old shift. Keldran gets a nod before I go below, but I still check the props. My grandfather would haunt me for skipping that.'" if index==1 else "Sigrid sets down her mug. 'Our departed. Nyrda keeps them; we keep their names. I read them on Namesday. Come if you like. Grandmother preferred a useful deed to a long speech.'"
+  text="Rurik rubs his shoulder. 'The old shift. Keldran gets a nod before I go below, but I still check the props. My grandfather would haunt me for skipping that.'" if index==1 else "Sigrid sets down her mug. 'Our departed. Nyrda keeps them. We read their names on Namesday. Grandmother wove for centuries before the fever took her. I still catch myself saving her the end crust.'"
  if HoldFrontier103.family(g.state) and not bool(g.get_meta("lodge_memorial_reply",false)):
   var home_line=household_greeting(g,index)
   if home_line!="":text=home_line

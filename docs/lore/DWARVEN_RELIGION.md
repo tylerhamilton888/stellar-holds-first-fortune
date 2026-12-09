@@ -4,7 +4,7 @@ Owner direction, 2026-11-03. Canon for The Stellar Holds, including future Great
 
 ## The Eight Elder Gods
 
-Dwarves were created in the image of the Eight. The gods are genuinely supernatural, non-jealous and complementary. Dwarves honor each as circumstances warrant; they do not select an exclusive patron. Living well as a Dwarf is itself devotion: the miner supplies the craft, the craft arms the defender, and all return to hearth and family.
+Tradition teaches that Dwarves were made in the image of the Eight. The identity of the Makers remains disputed. See [The Crafted People](THE_CRAFTED_PEOPLE.md) for internal canon. The gods are genuinely supernatural, non-jealous and complementary. Dwarves honor each as circumstances warrant; they do not select an exclusive patron. Living well as a Dwarf is itself devotion: the miner supplies the craft, the craft arms the defender, and all return to hearth and family.
 
 | God | Domains | Weekday |
 | --- | --- | --- |

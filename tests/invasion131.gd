@@ -15,6 +15,17 @@ func watch(kind:String,choice:String=""):
    for t in [0.0,.5,1.0]:check(g.surface.walkable(a.from.lerp(a.to,t)),"Clear cast route "+kind+" "+a.id)
   if not scene.royal.is_empty():
    for t in [0.0,.5,1.0]:check(g.surface.walkable(scene.royal.from.lerp(scene.royal.to,t)),"Royal route stays clear")
+  if kind=="trial":
+   check(("HALL OF THE STILL" in scene.scene_title.text)==(scene.step>=4),"Chamber starts only after sentencing")
+   if scene.step==4:
+    var before=HoldInvasion131.data(g.state).duplicate(true)
+    g.save_game();g.start_game(true);settle();scene=g.opening_scene
+    var resumed=HoldInvasion131.data(g.state)
+    check(scene is HoldThaneScene131 and scene.step==4 and resumed.stage==4 and resumed.scene=="trial","Reload resumes inside the chamber")
+    check(resumed.trial==before.trial and resumed.reputation.duty==1 and resumed.reputation.size()==before.reputation.size(),"The court remembers the choice and awards duty once")
+    check(JSON.parse_string(JSON.stringify(resumed))==JSON.parse_string(JSON.stringify(before)),"All saved trial data round-trips through JSON")
+    await shot("hall-tablet")
+   if scene.step==6:check("Perpetual Engine" in scene.caption.text,"Ivar identifies the channels")
   if scene.needs_choice():
    var beat=scene.step;scene.finish();check(scene.step==beat and g.opening_scene==scene,"Skip stops at explicit "+kind+" choice")
    check(HoldInvasion131.choose(g,"duel" if kind=="ceremony" else "trial",choice),"Explicit response accepted")
@@ -115,9 +126,13 @@ func run():
  check(HoldInvasion131.start(g,"return"),"King returns after securing city")
  await watch("return")
  hall();check(HoldInvasion131.start(g,"trial"),"Captured Skarrin receives trial")
+ var known=g.state.tech.duplicate(true)
  await watch("trial","justice")
+ check(g.state.tech==known,"Witnessing the Engine grants no research")
+ check(not HoldInvasion131.complete_scene(g,"trial"),"Verdict cannot resolve twice")
  check(HoldInvasion131.data(g.state).stage==5 and not HoldInvasion131.data(g.state).thane,"Verdict does not silently grant title")
- hall();check(HoldInvasion131.start(g,"investiture"),"Earned investiture begins")
+ hall();check(not HoldInvasion131.start(g,"trial"),"Revisiting Eirik cannot repeat the sentence")
+ check(HoldInvasion131.start(g,"investiture"),"Earned investiture begins")
  await watch("investiture")
  check(HoldInvasion131.data(g.state).thane and HoldAncestralClaim.data(g.state).title=="Thane","Actual saved Thaneship")
  check(not HoldInvasion131.complete_scene(g,"investiture"),"Investiture cannot repeat XP or title award")
