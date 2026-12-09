@@ -1,5 +1,7 @@
 # Stonebridge playtest
 
+- After relighting the forge, see whether a player remembers Borin's promise and finds the new chisels at Old Workings the following morning.
+
 - In an established save, ask a new player to furnish a room. Then hide the location label on the survey hall landing and ask what work happens upstairs. [Comparison captures](ESTABLISHED_HOLD.md)
 
 - Compare the [player animation takes](stonebridge-playtest/player-contact.mp4). Watch the pick tip, the supporting shoulder on the left turn, and the leading boot when stopping. Try approaching Borin or the cottage from the side and immediately walking away.

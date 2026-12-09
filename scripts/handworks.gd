@@ -363,12 +363,13 @@ func update(dt: float):
 	working = true;active_id = f.id
 	var before = float(f.job.progress)
 	f.job.progress = before + dt * HoldIndustry.production(g.state) * HoldWorkEnergy.speed(g.state);HoldWorkEnergy.spend(g.state, dt * 0.05)
-	if int((before + 0.21) / 0.42) != int((float(f.job.progress) + 0.21) / 0.42): g.sound.effect("wood" if f.kind == "saw" else "stone_0", -14)
+	if int((before + 0.21) / 0.42) != int((float(f.job.progress) + 0.21) / 0.42): g.sound.effect("wood" if f.kind == "saw" else "metal_1" if HoldFirstShift.has_borin_chisel(g.state,f) else "stone_0", -14)
 	if float(f.job.progress) < 1.26: return
 	var raw = f.job.raw; var item = raw_item(raw)
 	HoldExpedition97.processed(g, raw)
 	HoldWork132.processed(g, raw)
 	f.cargo[item] = int(f.cargo.get(item, 0)) + int(raw.units) + (1 if HoldDisciplines.has(g.state, "sawyer" if raw.kind == "log" else "stone_finish") else 0)
+	if item == "stone" and HoldFirstShift.has_borin_chisel(g.state,f): f.cargo[item] += 1
 	f.job = {}
 	if f.kind == "saw":
 		HoldClaimYard.sawed(g, pos(f))
@@ -469,6 +470,12 @@ func vehicle_loads(f: Dictionary, p: Vector2):
 		var col = i % 4; var row = int(i / 4) % 2; var tier = int(i / 8)
 		var at = p + Vector2(7 + (col - 1.5) * 16, -34 + row * 8 - tier * 7)
 		raw_sprite(f.raw[i], at, 27)
+func paint_chisel(tip: Vector2):
+	var head = tip + Vector2(6,-16)
+	g.draw_line(tip,head,Color("26313a"),5,true)
+	g.draw_line(tip,head,Color("bdc8c8"),2,true)
+	g.draw_line(head-Vector2(2,1),head+Vector2(3,1),Color("e5d4a3"),3,true)
+
 func draw_object(o: Dictionary):
 	if o.has("bedrail") or o.has("bedmat") or o.has("sun") or o.has("porch_sill"):preload("res://settlement/rooms.gd").home_paint(g,o);return
 	if o.has("work_floor"):workshop.ground();return
@@ -480,6 +487,8 @@ func draw_object(o: Dictionary):
 	if f.kind == "cart" and CartBank.active(g): CartBank.cart_art(g, f, o.p);return
 	sprite(SPECS[f.kind].art, o.p, 110 if f.kind == "wagon" else 90 if f.kind in ["breaker", "saw", "cart"] else 82)
 
+	if f.job.is_empty() and HoldFirstShift.has_borin_chisel(g.state,f):
+		paint_chisel(o.p + Vector2(-13,-30))
 	if vehicle(f):
 		vehicle_loads(f, o.p)
 	elif f.kind == "timber_pile":
@@ -519,6 +528,8 @@ func draw_object(o: Dictionary):
 			raw_sprite(f.job.raw, work_at, 30 if f.kind == "breaker" else 40)
 		var phase = fmod(float(f.job.progress), 0.42) / 0.42
 		var tip = work_at + Vector2(0, -12)
+		if HoldFirstShift.has_borin_chisel(g.state,f):
+			paint_chisel(tip + Vector2(0,2 if phase>.45 and phase<.7 else 0))
 		if f.kind == "breaker":
 			for i in int(float(f.job.progress) / 0.42): g.draw_line(tip + Vector2(-8 + i * 7, -10), tip + Vector2(3 + i * 4, 8), Color("354049"), 1.5)
 		if ((working and active_id == f.id) or resident_working) and phase > 0.45 and phase < 0.7:
@@ -609,6 +620,8 @@ func prompt() -> String:
 	elif not data().carry.is_empty(): text = "Carrying %d / %d · Q put down · E deliver" % [data().carry.size(), capacity()]
 	if not f.is_empty() and blocked_id == f.id: text = "Working position blocked · clear space behind and beside the bench"
 	if not f.is_empty() and f.get("owner", "") == "hold": text = "Hold crew · reserved stock and work order"
+	if HoldFirstShift.has_borin_chisel(g.state,f) and blocked_id != f.id:
+		text = "Borin's chisel · crew stock · +1 stone per stone load" if f.id == "firstshift:crewbench" else "Borin's chisel · hold E to work · +1 stone per stone load"
 	if placing.begins_with("move_saw/"): text = "Moving sawbench · LMB place · Right click cancel"
 	elif placing != "": text = "Placing " + SPECS[placing].name + " · LMB build · Right click cancel"
 	if text == "" and (g.zone == "mine" or (g.surface.active() and g.surface.area == "claim")):
