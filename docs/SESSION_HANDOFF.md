@@ -1,6 +1,8 @@
 # Stonebridge · 0.125.4
 
-After the first firing, visit the Old Workings entrance bay the next morning. Borin's two chisels each yield one extra stone per ordinary stone load. The western bench pays into the player's pack and the eastern mason stocks the crew bench. Previously restored forges already have the tools. Run `forge147` and `firstshift`. `tests/record_stonebreaker.gd` captures ten seconds at 24 fps, from the hauler’s delivery through the mason’s strikes to the dressed block on the crew bench.
+[The Crafted People](lore/THE_CRAFTED_PEOPLE.md) records the source baseline, changed scripts, save gates and open questions. Check Sigrid’s memorial reply, Borin’s first firing, both optional archive leaves and the court through investiture. Run `lodge100`, `forge147`, `mountain104` and `invasion131`. Keep the Makers unresolved.
+
+Borin’s chisels add one stone per load next morning. The west bench pays the player and the east stocks the crew bench. Existing restored forges qualify. See `firstshift` and `tests/record_stonebreaker.gd`.
 
 [Building book and archive comparisons](ESTABLISHED_HOLD.md). The replay selected a plan, placed a bed, extended the named cottage, opened household freight and walked through the archive. Keyboard and mouse Back restored card focus. In quiet interiors, fade the bottom control reminder after a few idle seconds and bring it back on approach to an interaction. Compare the landing with its location label hidden.
 
@@ -14,6 +16,6 @@ Source work for the next build adds save-failure recovery and an editor-authored
 
 The next source build also follows the first day from Borin’s cold forge through mining and the first visit home. The journal, forge and Ledger share coal totals. The first firing changes the street frontage. The starter cottage offers an optional bedside lantern through normal placement. Periodic saves copy the current fortune before writing in the background. Run `forge147`, `ledger137`, `mining`, `frontier103`, `firstvisit99`, `opening146` and `freight162` for this route.
 
-The walking animation uses eight distance-driven poses for the player’s empty hands and six equipped tool states. The existing costume, beard and hand grips come from each character’s registered upper painting. Check the actual soles in tests/appearance74.gd. The [side-by-side recording](stonebridge-playtest/walk-0.125.4.mp4) shows keyboard travel with the starting pick equipped and stowed. Carrying stone or timber and dedicated story-character drawings have their own animations.
+The [eight-pose walk](stonebridge-playtest/walk-0.125.4.mp4) covers empty hands and six tools with registered costume, beard and grips. Check soles in `tests/appearance74.gd`. Loads and story characters have separate animation.
 
 New fortunes start with no tracked lead. Finish the welcome for Ivar’s questions, or skip and use J. The forge uses the existing partial coal ledger, the family visit ends at the cottage, and the paid stone job pays at the western bench. The 1280 × 720 walking replay reached all four payoffs, including the skipped-welcome shift, and opened the cottage bed and chest. The west wall supplies ordinary stone on every new mine seed. Opening146, forge147, firstvisit99, lodge100 and ledger137 cover milestones and reloads. [Playtest guide](PLAYTEST_GUIDE.md)

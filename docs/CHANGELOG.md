@@ -1,6 +1,6 @@
 ## Next build · Stonebridge at work
 
-Borin supplies both Old Workings benches with chisels after the first firing. The homestead book has illustrated actions and the archive a working register. [Comparisons](ESTABLISHED_HOLD.md). Ivar offers three opening leads. [First-day art and animation](stonebridge-playtest/player-contact.mp4).
+Borin supplies chisels after the first firing. [Building book and archive](ESTABLISHED_HOLD.md) · [First day](stonebridge-playtest/player-contact.mp4). Sigrid remembers family, two old records open upstairs and the royal judgment has a new ending.
 
 ## 0.125.4 · Player walking animation
 
@@ -97,7 +97,7 @@ Unifies visible placement grids across the actual holding and editable interiors
 
 # 0.113.0 — Old Stonewright’s Rise
 
-Adds optional provisional household use after the first paid shift, with Ivar’s saved in-world introduction. Two contributions still grant permanent tenure, upgrading the same property without resetting construction, storage or development. Existing permanent owners retain their rights and property names. Regression coverage extends frontier103 for locality, eligibility, scene reload/skip and ownership continuity.
+After the first paid shift, Ivar offers provisional use of the Rise. Two contributions make tenure permanent. Buildings, storage, existing rights and names survive. The frontier103 case covers eligibility, locality, reloads, skipping and ownership.
 
 
 [Previous changes](history/CHANGELOG-before-rise165.md).

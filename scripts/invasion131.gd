@@ -93,7 +93,7 @@ static func complete_scene(g,scene:String)->bool:
   "return":d.stage=4
   "trial":
    if d.trial=="":return false
-   d.stage=5;HoldOutpost.record(g.state,"skarrin131_verdict","Skarrin was condemned for opening Keldrath to the invaders. The King carried out the sentence. Your testimony: "+d.trial+".")
+   d.stage=5;HoldOutpost.record(g.state,"skarrin131_verdict","High King Eirik sentenced Skarrin to the Stillness for opening Keldrath to the invaders. Your testimony: "+d.trial+".")
   "investiture":
    d.stage=6;d.thane=true
    var old=HoldAncestralClaim.data(g.state);old.title="Thane"

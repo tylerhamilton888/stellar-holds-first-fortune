@@ -4,6 +4,8 @@
 
 ## Next source build
 
+Ask Sigrid about the names on the lodge stone. Two optional readings are tucked into the Upper Archive below the contribution ledger. The first firing, home cooking, Hall of Names and royal judgment have new story details. Current saves keep their quest progress.
+
 The homestead book opens with illustrated Build, Furnish and Renovate entries. The upper archive has an open register at the visitor desk. [Matched 1280 × 720 captures and verification](ESTABLISHED_HOLD.md).
 
 The next source build adds Borin’s first-firing poses, painted timber bridges, mining equipment contact shadows and wheel ruts on the Pinewood haul road. [Gameplay captures](stonebridge-playtest/first-day-art.png)

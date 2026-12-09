@@ -12,7 +12,7 @@ const SPOTS={
  "greenfields":{"name":"Greenhearth slow river","bank":Vector2(1760,600),"float":Vector2(1840,600),"fish":["pond_perch","pond_perch","river_fish"]}}
 const MEALS={
  "root_hotpot":{"effect":"Warm supper: +5% workshop speed for 10 minutes","time":600.0,"work":1.05},
- "barley_bread":{"effect":"Pack 5 provisions; a simple shared supper","time":600.0,"work":1.0},
+ "barley_bread":{"effect":"Pack 5 provisions · tear the loaf while it’s warm and pass the heel around","time":600.0,"work":1.0},
  "fish_chowder":{"effect":"Good company: better selling terms for 5 minutes","time":300.0,"work":1.0},
  "char_plate":{"effect":"Well fed: +10% workshop speed for 5 minutes","time":300.0,"work":1.10}}
 const TRADE=["hold_ale","turnip_seed","carrot_seed","barley_seed","hearthcap_seed","turnip","carrot","barley","hearthcap","river_fish","pond_perch","silver_char","root_hotpot","barley_bread","fish_chowder","char_plate"]
@@ -142,7 +142,7 @@ func cooking_panel():
  for id in ["turnip_stew","trout_supper","hold_ale"]+MEALS.keys():
   var recipe=HoldData.RECIPES[id]
   var card=g.section(g.panel_body,recipe.name);g.label(card,HoldData.cost_text(recipe.cost),14)
-  g.label(card,MEALS[id].effect if id in MEALS else "Two tankards of hold ale · work comfort" if id=="hold_ale" else "Three provisions for you or your crew",14)
+  g.label(card,MEALS[id].effect if id in MEALS else "Two tankards of hold ale · 5% less work energy for 5 minutes per drink. One for you and one for good company." if id=="hold_ale" else "Three provisions for you or your crew",14)
   var b=g.small_button(card,"Prepare",func():cook(id);g.refresh_panel());b.disabled=not g.state.afford(recipe.cost) or g.state.queue.size()>=12 or not kitchen_ready()
 func fishing_spot()->Dictionary:
  var area=g.surface.area

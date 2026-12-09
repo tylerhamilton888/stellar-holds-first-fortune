@@ -57,7 +57,7 @@ static func points(s)->Array:
  return []
 static func note(id:String)->String:
  if id=="couple":return "Hedrik and Orla Copperkettle share this home above the inn. One broad oak bed, two pillows, and a quiet table together after the shutters close."
- if id=="archive":return "THE HALL OF NAMES. Nine family hearths span the Kin Galleries, each keeping its own history within the Granitehand, Copperbraid and Deepmantle clans. The Crownward court bears the mountain, Hearthward feeds its Folk, and Forgeward keeps its works alive. The Stone Must Bear. The Work Must Flow. The Folk Must Flourish."
+ if id=="archive":return "THE HALL OF NAMES. Nine family hearths span the Kin Galleries, each keeping its own history within the Granitehand, Copperbraid and Deepmantle clans. Beside each name of the departed, leave room for a second hand to write who took up their unfinished work. The Stone Must Bear. The Work Must Flow. The Folk Must Flourish."
  var i=int(id);return NOTES[i] if i>=0 and i<NOTES.size() else ""
 static func dressing(w,area:String):
  if HoldNeighborhood.is_home(area):

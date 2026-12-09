@@ -25,10 +25,14 @@ static func lines(g,mode:String)->Array:
   "trial":return [
    ["HIGH KING EIRIK","Skarrin, the broken counterweights, your own words, and the surviving guards bear witness. You opened Keldrath to its enemies. Claimant, you knew the man before this day. Speak."],
    ["YOUR TESTIMONY","The court waits. The betrayal is established; your words will tell your neighbors what you make of it."],
-   ["HIGH KING EIRIK","I have heard you. Skarrin, your retaining walls stood. Your drains carried water. You could have built a life worthy of remembrance. Instead, you made your wounded pride a debt for other families to pay."],
-   ["HIGH KING EIRIK","You were offered honorable work and refused it. You chose the breach. For treason against your own people, the sentence is death. I will carry it out."],
-   ["THE OATH COURT","The King carries out the sentence. No cheer follows. The guards lower their weapons, and the hall stands silent for those who will not come home."],
-   ["HIGH KING EIRIK","Let his useful works be recorded truthfully. Let his betrayal be recorded beside them. We have graves to honor and a city to mend. We will not build our future around his resentment."]]
+   ["HIGH KING EIRIK","Skarrin, your walls still hold. Your drains still carry water. The families who trusted your work trusted you with the gate."],
+   ["HIGH KING EIRIK","You opened it to the invaders. For that betrayal I pronounce the Stillness. You will live, bound in stone forever. Your hands will have no further part in the making of this world."],
+   ["THE HALL OF THE STILL","Across from Skarrin, the last letter is cut into the tablet. He can see it through the narrow slit. Below his eyes, two threads of light move beneath seamless metal."],
+   [name,"Ivar, he’s awake in there. How do they get him food and water?"],
+   ["IVAR DEEPMEASURE","Watch the two channels. Water in the blue, nourishment in the gold. The Perpetual Engine measures out each drop for him. It will go on doing that forever."],
+   [name,"There’s no fire. No wheel turning. What keeps it running?"],
+   ["IVAR DEEPMEASURE","I’ve spent centuries looking for that page. We know the order of the seals. We couldn’t make so much as one of them."],
+   ["IVAR DEEPMEASURE","I walked the length of his retaining wall this morning. I keep thinking of all the walls he had left in him."]]
   "investiture":return [
    ["HIGH KING EIRIK","Keldrath needs timber, iron, food, and hands that can be trusted. Your mountain has all the beginnings of a good Hold. You have shown us what you will do with them."],
    ["HIGH KING EIRIK","Your ancestral right was proved before this day. Your courage and care have answered it. Stand before your neighbors, "+name+"."],

@@ -1,5 +1,7 @@
 class_name HoldThaneScene131
 extends HoldClaimScene127
+const Hall=preload("res://scripts/hall_of_the_still.gd")
+const HALL_BEAT=4
 const BATTLE=preload("res://assets/royal134/battle.png")
 const RETURN133=preload("res://assets/royal134/return.png")
 # Complete paintings; all feet, crowns and straight axe shafts remain inside each crop.
@@ -24,6 +26,7 @@ func _ready():
  game.ui.visible=false
  lines=HoldThaneLines131.lines(game,mode)
  step=clampi(step,0,lines.size()-1)
+ if mode=="trial" and step>1 and HoldInvasion131.data(game.state).trial=="":step=1
  for n in [game.hud,game.status,game.objectives,game.footer]:n.visible=false
  game.sync_hud_controls()
  var ui=Control.new();ui.theme=game.ui.theme;add_child(ui)
@@ -49,7 +52,7 @@ func show_line():
  speaker.text=lines[step][0];caption.text=lines[step][1]
  if mode=="ceremony" and step==3:caption.text=("You accepted the challenge without surrendering your claim. " if d.duel=="accept" else "You refused to make your neighbors' future a private wager. ")+caption.text
  if mode=="trial" and step==2:caption.text={"justice":"You ask that the grudge be answered lawfully. ","mercy":"You ask whether a life of service could repay any part of the harm. ","lament":"You mourn the good he could have done, without excusing what he chose. "}.get(d.trial,"")+caption.text
- scene_title.text={"ceremony":"THE INTERRUPTED OATH","king":"THE KING HOLDS THE STAIRS","return":"THE KING RETURNS","trial":"JUDGMENT BEFORE THE HOLD","investiture":"THANE OF STONEBRIDGE","home":"THE FIRST FORTUNE"}[mode]+" · "+str(step+1)+" / "+str(lines.size())
+ scene_title.text={"ceremony":"THE INTERRUPTED OATH","king":"THE KING HOLDS THE STAIRS","return":"THE KING RETURNS","trial":"HALL OF THE STILL" if step>=HALL_BEAT else "JUDGMENT BEFORE THE HOLD","investiture":"THANE OF STONEBRIDGE","home":"THE FIRST FORTUNE"}[mode]+" · "+str(step+1)+" / "+str(lines.size())
  next_button.text="Return to play" if step==lines.size()-1 else "Continue · Enter";next_button.disabled=true
  for b in choice_buttons:b.queue_free()
  choice_buttons.clear()
@@ -71,7 +74,7 @@ func show_line():
   royal={"from":Vector2(650,500),"to":Vector2(650,550),"p":Vector2(650,500)}
   add_actor("ivar",Vector2(530,670),Vector2(530,650));add_actor("borin",Vector2(770,720),Vector2(770,700));add_actor("orla",Vector2(790,735),Vector2(790,715))
   if mode=="ceremony" and step>=2:add_actor("road_folk:8",Vector2(650,900) if step==2 else Vector2(650,680),Vector2(650,680) if step<5 else Vector2(650,1000))
-  if mode=="trial" and step<4:add_actor("road_folk:8",Vector2(650,630),Vector2(650,630))
+  if mode=="trial" and step<HALL_BEAT:add_actor("road_folk:8",Vector2(650,630),Vector2(650,630))
   target_camera=Vector2(170,395)
  elif mode=="king":
   locate("hearthward",HoldInvasion131.point(game,Vector2(390,925)));game.surface.direction=Vector2.RIGHT
@@ -139,14 +142,14 @@ func draw_royal():
   var f=[1,0,2,0][int(age*4)%4] if step==1 and age<duration else 0
   var r:Rect2=RETURN_BOXES133[f];var anchor:Vector2=RETURN_ROOTS133[f]
   game.draw_texture_rect_region(RETURN133,Rect2(p+(r.position-anchor)*.22,r.size*.22),r);return
- if mode not in ["king","return"] and not (mode=="trial" and step==3):
+ if mode not in ["king","return"]:
   HoldRoyalStage.draw_actor(game,HoldRoyalStage.actor(p,12,Vector2.DOWN,age*.25,age<duration));return
  var frame=0
- if mode=="king" and step==2 or mode=="trial" and step==3:frame=mini(3,int(age/0.45))
+ if mode=="king" and step==2:frame=mini(3,int(age/0.45))
  var box=BOXES[frame];var r=Rect2(box[0],box[1],box[2],box[3]);var root:Vector2=BATTLE_ROOTS134[frame];var scale:float=BATTLE_SCALES134[frame]
  game.draw_texture_rect_region(BATTLE,Rect2(p+(r.position-root)*scale,r.size*scale),r)
 func _draw():
- if mode=="trial" and step==3 and age>1.0 and age<1.7:draw_rect(Rect2(0,46,960,352),Color(0.025,0.04,0.05,1))
+ if mode=="trial" and step>=HALL_BEAT:Hall.paint(self,clock)
 
 func draw_gate():
  var p=Vector2(1570,455)+Vector2(115*smoothstep(0,1.8,age),0)
