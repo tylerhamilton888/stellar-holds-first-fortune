@@ -513,7 +513,7 @@ func draw_object(o: Dictionary):
 	sprite(SPECS[f.kind].art, o.p, 110 if f.kind == "wagon" else 90 if f.kind in ["breaker", "saw", "cart"] else 82)
 
 	if f.job.is_empty() and HoldFirstShift.has_borin_chisel(g.state,f):
-		paint_chisel(o.p + Vector2(-13,-30))
+		paint_chisel(o.p + (HoldFirstShift.STONE_BASE if f.id == "firstshift:crewbench" else Vector2(-13,-30)))
 	if vehicle(f):
 		vehicle_loads(f, o.p)
 	elif f.kind == "timber_pile":
@@ -540,7 +540,7 @@ func draw_object(o: Dictionary):
 	for item in f.cargo:
 		for i in ceili(float(f.cargo[item]) / 20.0):
 			var at = o.p + Vector2((bundle % 3 - 1) * 19, -12 - int(bundle / 3) * 10)
-			if f.id == "firstshift:crewbench": at = o.p + Vector2(10+(bundle%2)*12,-26-int(bundle/2)*7)
+			if f.id == "firstshift:crewbench": at = o.p + HoldFirstShift.FINISHED_BLOCK + Vector2(-(bundle%2)*12,-int(bundle/2)*7)
 			if item in ["stone", "dressed_stone"]: sprite(8, at, 30)
 			else: HoldItemArt.draw(g, Rect2(at - Vector2(15, 24), Vector2(30, 24)), HoldItemArt.item_index(item), HoldItemArt.tint(item))
 			bundle += 1

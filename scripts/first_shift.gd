@@ -181,15 +181,17 @@ static func tick(g,dt:float):
    var extra=1 if item=="stone" and has_borin_chisel(g.state,bench) else 0
    bench.cargo[item]=int(bench.cargo.get(item,0))+int(raw.units)+extra;bench.job={};g.save_game()
 # Coordinates are relative to the stonebreaker base, in unscaled world pixels.
-const STONE_BASE=Vector2(-20,-26)
+# Keep the complete stroke east of the doorway, including the hammer wind-up.
+const STONE_BASE=Vector2(16,-26)
+const FINISHED_BLOCK=Vector2(31,-26)
 const CHISEL_HEAD=STONE_BASE+Vector2(-1,-18)
 const HAMMER_REACH=Vector2(36,-3)
 const PALM_REACH=Vector2(25,-20)
 const BLOCK_EDGE=Vector2(-11,-9)
-const HAULER_GRIP=Vector2(-35,15)
+const HAULER_GRIP=STONE_BASE+Vector2(-15,41)
 const LEAN=Vector2(0,-9)
 static func block_position(progress:float)->Vector2:
- return STONE_BASE.lerp(Vector2(10,-26),smoothstep(1.12,1.20,progress))
+ return STONE_BASE.lerp(FINISHED_BLOCK,smoothstep(1.12,1.20,progress))
 
 static func mason_position(progress:float)->Vector2:
  var stance=CHISEL_HEAD-HAMMER_REACH
