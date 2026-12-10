@@ -8,20 +8,29 @@ func visit_still():
  at(Kin.DOOR);key(KEY_E);settle()
  check(s.area==Kin.Hall.ROOM and s.walkable(g.player),"Enter the small chamber from the register hall")
  if s.area!=Kin.Hall.ROOM:return
- var casting=HoldFurnishings.silhouette("still_casting",Kin.CASTING)
- check(casting.size.y<=66 and casting.size.y>=54 and casting.size.x<=46,"Casting fits a standing dwarf")
+ var workings=HoldFurnishings.silhouette("still_casting",Kin.CASTING)
+ # Measure the stone within the complete engine sprite at the same scale as play.
+ var stone_size=Vector2(391,636)*workings.size/Kin.CROPS["still_casting"].size
+ check(stone_size.y<=66 and stone_size.y>=54 and stone_size.x<=46,"The stone inside the workings fits a standing dwarf")
+ check(not s.walkable(Kin.CASTING+Vector2(48,-8)) and not s.walkable(Kin.CASTING+Vector2(-48,-8)),"Both banks of machinery have solid feet")
  check(s.world.room_objects().filter(func(o):return o.furnishing=="still_casting").size()==1,"Skarrin is alone")
  check(not s.walkable(Kin.CASTING) and not s.walkable(Kin.TABLET),"Both stone bases are solid")
  check(Kin.Hall.blink(0)==0 and Kin.Hall.blink(5.69)>.99 and Kin.Hall.blink(6)==0,"The slit closes briefly")
  g.save_game();g.start_game(true);settle()
  check(s.area==Kin.Hall.ROOM and s.return_area==HoldHouseholds.ARCHIVE,"Chamber survives reload")
  at(Vector2(482,506));key(KEY_E)
- check("Stonebridge" in s.world.speech and "gates" in s.world.speech,"Tablet records service and treachery")
- s.world.speech=""
+ check(g.opening_scene is HoldThaneScene131 and g.opening_scene.mode=="still","Read the memorial in the chamber")
+ if is_instance_valid(g.opening_scene):
+  var inscription:String=g.opening_scene.caption.text
+  check(inscription=="The slain  ·  Odrik Granitehand, Svala Copperbraid, Kjeld Deepmantle\nThe wounded  ·  Halda Granitehand, Harek Copperbraid, Thora Deepmantle","All six names appear under their correct headings")
+  await shot("bridge-memorial")
+  g.opening_scene.finish();settle()
  at(Vector2(516,415));await shot("skarrin")
  key(KEY_E);settle()
  check(g.opening_scene is HoldThaneScene131 and g.opening_scene.mode=="still","Inspect the slit without starting another trial")
- if is_instance_valid(g.opening_scene):g.opening_scene.finish();settle()
+ if is_instance_valid(g.opening_scene):
+  check("TRAITOR." in g.opening_scene.caption.text and g.opening_scene.speaker.text=="THE CASTING","The inspected casting bears the sentence")
+  g.opening_scene.finish();settle()
  check(HoldInvasion131.data(g.state)==verdict,"Visiting preserves testimony, stage and reputation")
  at(HoldRoomLayout.exit_point(s.area));key(KEY_E);settle()
  check(s.area==HoldHouseholds.ARCHIVE and s.return_area=="crownward" and s.walkable(g.player),"Return to the Hall of Names and retain its street exit")
@@ -52,6 +61,7 @@ func watch(kind:String,choice:String=""):
     check(resumed.trial==before.trial and resumed.reputation.duty==1 and resumed.reputation.size()==before.reputation.size(),"The court remembers the choice and awards duty once")
     check(JSON.parse_string(JSON.stringify(resumed))==JSON.parse_string(JSON.stringify(before)),"All saved trial data round-trips through JSON")
     await shot("hall-tablet")
+   if scene.step==9:check(scene.caption.text==Kin.Hall.inscription(),"Trial and later visits show the same memorial")
    if scene.step==6:check("Perpetual Engine" in scene.caption.text,"Ivar identifies the channels")
   if scene.needs_choice():
    var beat=scene.step;scene.finish();check(scene.step==beat and g.opening_scene==scene,"Skip stops at explicit "+kind+" choice")

@@ -1,6 +1,6 @@
 # Stonebridge · 0.125.4
 
-[The Crafted People](lore/THE_CRAFTED_PEOPLE.md) covers the trial and save gates. Check the clerk’s desk and miniature upstairs, three clan hearth bays in the Hall of Names and the small east door after judgment. Run `room_proportions`, `keldrath77` and `invasion131`. The inspection must leave testimony, stage and rewards alone. Keep the Makers unresolved.
+[The Crafted People](lore/THE_CRAFTED_PEOPLE.md) covers the trial and save gates. Check the clerk’s desk and miniature upstairs, three clan hearth bays in the Hall of Names and the small east door after judgment. Run `room_proportions`, `keldrath77` and `invasion131`. Inspect both the TRAITOR. casting and the six-name bridge memorial after a reload. Keep the Makers unresolved.
 
 Borin’s chisels add one stone per load next morning. The west bench pays the player and the east stocks the crew bench. Existing restored forges qualify. See `firstshift` and `tests/record_stonebreaker.gd`.
 

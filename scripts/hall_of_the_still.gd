@@ -2,9 +2,9 @@ extends RefCounted
 
 # Trial close-up. The image is fitted to the dialogue aperture with uniform scale.
 const ROOM="room:still"
-const VIEW=preload("res://assets/kin_halls/stillness.png")
+const VIEW=preload("res://assets/kin_halls/still_memorial.png")
 const FRAME=Rect2(0,46,960,352)
-const EYES=[Vector2(1189,252),Vector2(1260,250)]
+const EYES=[Vector2(1183,250),Vector2(1255,248)]
 
 static func admitted(s)->bool:
  var chapter=s.surface.get("invasion131",{})
@@ -27,4 +27,4 @@ static func paint(n:Node2D,t:float):
   n.draw_rect(Rect2(start,Vector2(22,8*lid)*ratio),Color("1a0d08"))
 
 static func inscription()->String:
- return "SKARRIN · He laid the retaining walls and cut the drains of Stonebridge. He opened the gates of Keldrath to the invaders. Here ends the work of hands that could have built for ages."
+ return "The slain  ·  Odrik Granitehand, Svala Copperbraid, Kjeld Deepmantle\nThe wounded  ·  Halda Granitehand, Harek Copperbraid, Thora Deepmantle"

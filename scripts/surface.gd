@@ -315,7 +315,9 @@ func clear_with_obstacles(a:Vector2,b:Vector2,solids:Array)->bool:
 func use():
  var p=nearest()
  if p.is_empty():g.notify("Walk to a doorway, signpost, chest or workstation and press E.");return
- if p.action=="still_inspect":HoldThaneScene131.inspect_casting(g);return
+ if p.action in ["still_inspect","still_memorial"]:
+  HoldThaneScene131.inspect_casting(g,p.action=="still_memorial")
+  return
  if p.action=="survey_model":
   world.speech=Kin.model_note(g.state);world.speech_until=g.clock+12;g.notify(p.name);return
  if p.action.begins_with("household_note:"):world.speech=HoldHouseholds.note(p.action.trim_prefix("household_note:"));world.speech_until=g.clock+18;g.notify(p.name);return

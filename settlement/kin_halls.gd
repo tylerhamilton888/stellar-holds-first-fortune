@@ -4,6 +4,7 @@ const Hall=preload("res://scripts/hall_of_the_still.gd")
 const Rooms=preload("res://settlement/rooms.gd")
 const ART=preload("res://assets/kin_halls/heirlooms.png")
 const STONE=preload("res://assets/kin_halls/vault.png")
+const WORKINGS=preload("res://assets/kin_halls/still_workings.png")
 const MODEL=Vector2(618,492)
 const DOOR=Vector2(721,321)
 const CASTING=Vector2(480,397)
@@ -14,8 +15,8 @@ const CROPS={
  "family_table":Rect2(47,360,758,297),
  "family_loom":Rect2(931,348,436,316),
  "survey_model":Rect2(119,683,477,337),
- "still_casting":Rect2(191,59,296,466),
- "still_tablet":Rect2(742,60,447,465)
+ "still_casting":Rect2(52,2,1248,866),
+ "still_tablet":Rect2(1318,267,416,579)
 }
 
 # The relief model is a town fixture. Never install it over a custom room,
@@ -42,8 +43,13 @@ static func memorial_objects(w)->Array:
   w.furn("lamp",225,538),w.furn("lamp",741,548)]
 
 static func draw_prop(g,kind:String,r:Rect2,tint:Color):
- var atlas=STONE if kind.begins_with("still_") else ART
- g.draw_texture_rect_region(atlas,r,CROPS[kind],tint)
+ var atlas=WORKINGS if kind.begins_with("still_") else ART
+ var region:Rect2=CROPS[kind]
+ if atlas==WORKINGS:
+  # Coordinates are in the original painting. The game imports this sheet at prop resolution.
+  var import_scale:Vector2=WORKINGS.get_size()/Vector2(1774,887)
+  region=Rect2(region.position*import_scale,region.size*import_scale)
+ g.draw_texture_rect_region(atlas,r,region,tint)
  if kind=="survey_model":
   # The model maker sets a pin in each completed public work.
   for pair in [["forge",Vector2(.54,.38)],["storehouse",Vector2(.79,.51)]]:
@@ -53,7 +59,11 @@ static func draw_prop(g,kind:String,r:Rect2,tint:Color):
    g.draw_circle(foot+Vector2(0,-9),2.5,Color("ffce62",tint.a))
  if kind=="still_casting":
   var lid=Hall.blink(g.clock)
-  if lid>0:g.draw_rect(Rect2(r.position+Vector2(12,14),Vector2(16,1.5*lid)),Color("160f0d",tint.a))
+  if lid>0:
+   var scale:Vector2=r.size/CROPS[kind].size
+   for eye in [Vector2(630,344),Vector2(713,344)]:
+    var top_left:Vector2=r.position+(eye-Vector2(10,5)-CROPS[kind].position)*scale
+    g.draw_rect(Rect2(top_left,Vector2(20,10*lid)*scale),Color("160f0d",tint.a))
 
 static func model_note(s)->String:
  var forge="A brass pin marks the relit forge." if HoldLedger137.complete(s,"forge") else "The socket over the cold forge is empty."

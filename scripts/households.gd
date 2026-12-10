@@ -61,7 +61,7 @@ static func points(s)->Array:
   if Kin.Hall.admitted(s.g.state):stops.append({"p":Kin.DOOR,"name":"Descend to the Hall of the Still","action":Kin.Hall.ROOM})
   return stops
  if area==Kin.Hall.ROOM:
-  return [{"p":Kin.TABLET+Vector2(39,13),"name":"Read Skarrin’s tablet","action":"household_note:tablet"},
+  return [{"p":Kin.TABLET+Vector2(39,13),"name":"Read the bridge memorial","action":"still_memorial"},
    {"p":Kin.CASTING+Vector2(36,18),"name":"Look through the slit","action":"still_inspect"}]
  if HoldNeighborhood.is_home(area) and HoldNeighborhood.parts(area)[2]=="0":return [{"p":Vector2(450,565),"name":"About the "+title(area),"action":"household_note:"+str(index(area))}]
  return []
@@ -69,7 +69,6 @@ static func note(id:String)->String:
  if id=="loom":return "Sigrid’s grandmother wove the red border. A second hand has taken up the pattern. The first few stitches pull a little tighter."
  if id=="feast":return "An extra place is set. Someone has saved the heel of the loaf."
  if id=="tree":return "Three clans. Nine family hearths. Each copper leaf bears a name. On the back, a second hand has scratched the mark of the one who carried on their work."
- if id=="tablet":return Kin.Hall.inscription()
  if id=="couple":return "Hedrik and Orla Copperkettle share this home above the inn. One broad oak bed, two pillows, and a quiet table together after the shutters close."
  if id=="archive":return "THE HALL OF NAMES. Nine family hearths span the Kin Galleries, each keeping its own history within the Granitehand, Copperbraid and Deepmantle clans. Beside each name of the departed, leave room for a second hand to write who took up their unfinished work. The Stone Must Bear. The Work Must Flow. The Folk Must Flourish."
  var i=int(id);return NOTES[i] if i>=0 and i<NOTES.size() else ""
