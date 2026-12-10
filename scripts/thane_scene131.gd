@@ -23,16 +23,20 @@ static func start_scene(g):
  g.velocity=Vector2.ZERO;g.swing=0;g.mining_buffer=0;g.jump_buffer=0
  scene.layer=CanvasLayer.new();scene.layer.layer=30;g.add_child(scene.layer);g.opening_scene=scene;scene.layer.add_child(scene)
 # Later visits show the same casting without replaying or saving a royal scene.
-static func inspect_casting(g):
+static func inspect_casting(g, read_memorial:bool=false):
  if is_instance_valid(g.opening_scene) or g.surface.area!=Hall.ROOM or not Hall.admitted(g.state):return
  var scene=HoldThaneScene131.new()
  scene.game=g;scene.mode="still";scene.step=0
+ if read_memorial:
+  scene.lines=[["THE BRIDGE MEMORIAL",Hall.inscription()]]
+ else:
+  scene.lines=[["THE CASTING","The plate reads TRAITOR. Through the slit, his eyes rest on the names."]]
  scene.layer=CanvasLayer.new();scene.layer.layer=30;g.add_child(scene.layer)
  g.opening_scene=scene;scene.layer.add_child(scene)
 
 func _ready():
  game.ui.visible=false
- lines=[["SKARRIN","You can see him looking at the bridge."]] if mode=="still" else HoldThaneLines131.lines(game,mode)
+ if mode!="still":lines=HoldThaneLines131.lines(game,mode)
  step=clampi(step,0,lines.size()-1)
  if mode=="trial" and step>1 and HoldInvasion131.data(game.state).trial=="":step=1
  for n in [game.hud,game.status,game.objectives,game.footer]:n.visible=false

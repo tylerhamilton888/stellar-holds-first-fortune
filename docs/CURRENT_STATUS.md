@@ -6,7 +6,7 @@
 
 Ask Sigrid about the names on the lodge stone. Two optional readings are tucked into the Upper Archive below the contribution ledger. The first firing, home cooking, Hall of Names and royal judgment have new story details. Current saves keep their quest progress.
 
-The homestead book opens with illustrated Build, Furnish and Renovate entries. Upstairs at the survey office, brass pins on a model of Stonebridge mark the forge and storehouse as work finishes. The regular register stays at the visitor desk. In Crownward, look for the copper tree over nine fires. After judgment a small door beside it leads to the Hall of the Still. [Matched 1280 × 720 captures and verification](ESTABLISHED_HOLD.md).
+The homestead book opens with illustrated Build, Furnish and Renovate entries. Upstairs at the survey office, brass pins on a model of Stonebridge mark the forge and storehouse as work finishes. The regular register stays at the visitor desk. In Crownward, look for the copper tree over nine fires. After judgment, take the east door to see the Perpetual Engine and read the names of the slain and wounded on the bridge memorial. [Matched 1280 × 720 captures and verification](ESTABLISHED_HOLD.md).
 
 The next source build adds Borin’s first-firing poses, painted timber bridges, mining equipment contact shadows and wheel ruts on the Pinewood haul road. [Gameplay captures](stonebridge-playtest/first-day-art.png)
 

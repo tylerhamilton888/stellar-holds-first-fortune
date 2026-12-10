@@ -131,7 +131,7 @@ func test_halls():
  s.enter(kin.Hall.ROOM);build_grid()
  check(s.area==kin.Hall.ROOM,"Chamber available after lament testimony")
  for stop in s.points():
-  if stop.action in ["still_inspect","household_note:tablet","leave"]:
+  if stop.action in ["still_inspect","still_memorial","leave"]:
    check(reachable(g.player,stop.p),"Chamber path to "+stop.name)
 
  g.state.surface.erase("invasion131")
