@@ -71,6 +71,8 @@ static func points(g)->Array:
   var p=HoldGreatClaim102.TOWN_ACCESS
   out.append(g.surface.spot(p.x,p.y,"Ledger Shrine · contributions and town projects","great_claim102"))
  if g.surface.area==room(s,"survey",1):out.append({"p":archive_access(g),"name":"Archive · charter law and town records","action":"frontier_archive103"})
+ if HoldHouseholds.Kin.survey(s,g.surface.area):
+  out.append({"p":HoldHouseholds.Kin.MODEL+Vector2(0,23),"name":"Inspect the model of Stonebridge","action":"survey_model"})
  if g.surface.area==lodge(s):
   out.append(g.surface.spot(670,425,"Hold’s Ledger","great_claim102"))
   out.append(g.surface.spot(480,500,"Ivar's shift book · work and household records","frontier103"))

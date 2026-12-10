@@ -112,6 +112,9 @@ static func room_floor(w,area:String):
  var floor_area=plan.floor
  var room="home" if source.begins_with("home:") else source.trim_prefix("room:")
  HoldRoomLayout.dressing(w,source)
+ if area==HoldHouseholds.ARCHIVE:HoldHouseholds.Kin.memorial_floor(w)
+ elif area==HoldHouseholds.Kin.Hall.ROOM:HoldHouseholds.Kin.still_floor(g,floor_area)
+ elif HoldHouseholds.Kin.survey(g.state,area):HoldHouseholds.Kin.survey_wall(g)
  if HoldBuildingPlans.has_stairs(area):
   var p=HoldBuildingPlans.stair_position(area);var up=HoldBuildingPlans.floor_number(area)==0
   preload("res://settlement/rooms.gd").indoor_stairs(g,p,up)

@@ -1,5 +1,6 @@
 class_name HoldHouseholds
 extends RefCounted
+const Kin=preload("res://settlement/kin_halls.gd")
 # Household identity is authored presentation; saved room IDs and residents stay put.
 const FIRST_NAMES={"crownward":["Bjarne","Astrid","Halvar"],"hearthward":["Oskar","Freya","Sten"],"forgeward":["Einar","Bodil","Haldor"]}
 const LOFT="room:kettle_loft"
@@ -46,16 +47,29 @@ static func family_objects(w,area:String)->Array:
  return result
 static func special_objects(w,area:String)->Array:
  if area==LOFT:return [w.furn("double_bed",325,425),w.furn("lamp",250,355),w.furn("chest",390,540),w.furn("desk",590,365),w.furn("bookcase",260,555),w.furn("tea_table",500,490),w.furn("chair",448,506),w.furn("chair",552,506),w.furn("lamp",745,330)]
- if area==ARCHIVE:return [w.furn("bookcase",260,345),w.furn("bookcase",335,345),w.furn("bookcase",410,345),w.furn("bookcase",680,345),w.furn("desk",590,390),w.furn("orrery",310,490),w.furn("tea_table",595,520),w.furn("chair",543,536),w.furn("chair",647,536),w.furn("lamp",220,305),w.furn("lamp",745,330)]
+ if area==ARCHIVE:return Kin.memorial_objects(w)
  return []
 static func points(s)->Array:
  var area=s.area
  if area=="room:tavern":return [{"p":KETTLE_STAIR,"name":"Stair · Hedrik and Orla's quarters","action":LOFT}]
  if area==LOFT:return [{"p":KETTLE_STAIR,"name":"Stair · Copper Kettle","action":"room:tavern"},{"p":Vector2(590,400),"name":"The Copperkettle household","action":"household_note:couple"}]
- if area==ARCHIVE:return [{"p":Vector2(590,425),"name":"Read the hold's household register","action":"household_note:archive"}]
+ if area==ARCHIVE:
+  var stops=[{"p":Vector2(590,425),"name":"Read the hold's household register","action":"household_note:archive"},
+   {"p":Kin.LOOM+Vector2(0,23),"name":"Inspect the weaving","action":"household_note:loom"},
+   {"p":Kin.FEAST+Vector2(0,23),"name":"Look at the Namesday table","action":"household_note:feast"},
+   {"p":Vector2(430,328),"name":"Read the copper leaves","action":"household_note:tree"}]
+  if Kin.Hall.admitted(s.g.state):stops.append({"p":Kin.DOOR,"name":"Descend to the Hall of the Still","action":Kin.Hall.ROOM})
+  return stops
+ if area==Kin.Hall.ROOM:
+  return [{"p":Kin.TABLET+Vector2(39,13),"name":"Read Skarrin’s tablet","action":"household_note:tablet"},
+   {"p":Kin.CASTING+Vector2(36,18),"name":"Look through the slit","action":"still_inspect"}]
  if HoldNeighborhood.is_home(area) and HoldNeighborhood.parts(area)[2]=="0":return [{"p":Vector2(450,565),"name":"About the "+title(area),"action":"household_note:"+str(index(area))}]
  return []
 static func note(id:String)->String:
+ if id=="loom":return "Sigrid’s grandmother wove the red border. A second hand has taken up the pattern. The first few stitches pull a little tighter."
+ if id=="feast":return "An extra place is set. Someone has saved the heel of the loaf."
+ if id=="tree":return "Three clans. Nine family hearths. Each copper leaf bears a name. On the back, a second hand has scratched the mark of the one who carried on their work."
+ if id=="tablet":return Kin.Hall.inscription()
  if id=="couple":return "Hedrik and Orla Copperkettle share this home above the inn. One broad oak bed, two pillows, and a quiet table together after the shutters close."
  if id=="archive":return "THE HALL OF NAMES. Nine family hearths span the Kin Galleries, each keeping its own history within the Granitehand, Copperbraid and Deepmantle clans. Beside each name of the departed, leave room for a second hand to write who took up their unfinished work. The Stone Must Bear. The Work Must Flow. The Folk Must Flourish."
  var i=int(id);return NOTES[i] if i>=0 and i<NOTES.size() else ""
@@ -67,4 +81,3 @@ static func dressing(w,area:String):
    var table=family_objects(w,area).filter(func(o):return o.furnishing=="tea_table")[0].p
    HoldRoomLayout.rug(w,Rect2(table+Vector2(-85,-48),Vector2(170,100)),Color("8b7153") if p[0]=="hearthward" else Color("526e69"))
  elif area==LOFT:HoldRoomLayout.rug(w,Rect2(245,345,180,130),Color("526e69"));HoldRoomLayout.rug(w,Rect2(415,445,170,95),Color("8b7153"))
- elif area==ARCHIVE:HoldRoomLayout.rug(w,Rect2(510,345,165,240),Color("526e69"))

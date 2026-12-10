@@ -29,6 +29,8 @@ static func resolve(b:Dictionary)->Dictionary:
   if OPTIONS[key].has(saved.get(key,"")):defaults[key]=saved[key]
  return defaults
 static func room(area:String)->Dictionary:
+ if area=="room:still":return preset("forge")
+ if area=="room:clan_archive":return preset("oath")
  if area=="claim":
   var owner=HoldArchitecture.current()
   if owner!=null:return resolve(owner.s.house.data())
@@ -85,7 +87,7 @@ static func floor_draw(g,r:Rect2,finish:String,tint:Color=Color.WHITE):
    g.draw_texture_rect_region(FLOORS,part,source,tint_floor)
 static func room_shell(w,area:String):
  var geom=HoldBuildingPlans.geometry(area);var r:Rect2=geom.floor;var g=w.g;var style=room(area)
- g.draw_rect(Rect2(Vector2.ZERO,geom.size).merge(Rect2(g.camera.floor()-Vector2.ONE,Vector2(962,542))),Color("14272d"))
+ g.draw_rect(Rect2(Vector2.ZERO,geom.size).merge(Rect2(g.camera.floor()-Vector2.ONE,Vector2(962,542))),Color("080c13") if area=="room:still" else Color("14272d"))
  var wood=style.floor=="oak"
  floor_draw(g,r,style.floor)
  # Perimeter courses make even an unfurnished room an intentional room.

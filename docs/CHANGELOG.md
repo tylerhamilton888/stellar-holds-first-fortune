@@ -1,6 +1,6 @@
 ## Next build · Stonebridge at work
 
-Borin supplies chisels after the first firing. [Building book and archive](ESTABLISHED_HOLD.md) · [First day](stonebridge-playtest/player-contact.mp4). Sigrid remembers family, two old records open upstairs and the royal judgment has a new ending.
+Borin supplies chisels after the first firing. [Building book and archive](ESTABLISHED_HOLD.md) · [First day](stonebridge-playtest/player-contact.mp4). Sigrid remembers family, two old records open upstairs and a miniature tracks public works. Explore nine family hearths and revisit Skarrin after judgment.
 
 ## 0.125.4 · Player walking animation
 

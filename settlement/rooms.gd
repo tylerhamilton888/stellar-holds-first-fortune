@@ -8,6 +8,8 @@ static func mounted(g,id:String,center:Vector2,width:float,height:float):
  g.draw_texture_rect(Ground.texture(id),rect,false,Color("e9e1cf"))
 static func shell(g,area:String,geom:Dictionary):
  var r:Rect2=geom.floor;var source=geom.template
+ if area in ["room:clan_archive","room:still"]:return
+ if source=="room:records_loft" and HoldHouseholds.Kin.survey(g.state,area):return
  var industrial=source in ["room:communal148","room:forge","room:practice","room:training"]
  var civic=source in ["room:research","room:commission","room:market","room:clan_archive","room:records_loft"]
  var practice=source in ["room:practice","room:training"]

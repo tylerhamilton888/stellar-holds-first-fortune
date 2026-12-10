@@ -249,10 +249,14 @@ func draw_landmark(o:Dictionary):
   if rect.intersects(Rect2(view_camera(),Vector2(960,540))):HoldAmbientProps.fountain(g,o.p,g.clock,o.width/180.0,.35 if current_area()==s.area and rect.has_point(g.player) and g.player.y<o.p.y-25 else 1.0)
 func room_objects(area_id:String="")->Array:
  if area_id=="":area_id=s.area
- if HoldBuildingPlans.owned_room(area_id):return []
+ if HoldBuildingPlans.owned_room(area_id):
+  if HoldHouseholds.Kin.survey(g.state,area_id):return [HoldHouseholds.Kin.fixture(self,"survey_model",HoldHouseholds.Kin.MODEL)]
+  return []
  return HoldBuildingPlans.contents(self,area_id).filter(func(o):return o.furnishing!="chest" or not g.state.surface.chests.values().any(func(c):return c.area==area_id and Vector2(c.x,c.y)==o.p))
 func definition_objects(area_id:String="")->Array:
  if area_id=="":area_id=s.area
+ if area_id==HoldHouseholds.Kin.Hall.ROOM:
+  return [HoldHouseholds.Kin.fixture(self,"still_casting",HoldHouseholds.Kin.CASTING),HoldHouseholds.Kin.fixture(self,"still_tablet",HoldHouseholds.Kin.TABLET)]
  if area_id=="room:throne":return [furn("desk",245,625),furn("bookcase",245,535),furn("chair",245,680),furn("orrery",1040,625),furn("tea_table",1040,840),furn("chair",1040,890)]
  if HoldNeighborhood.is_home(area_id):return HoldNeighborhood.room_objects(self,area_id)
  if area_id in [HoldHouseholds.LOFT,HoldHouseholds.ARCHIVE]:return HoldHouseholds.special_objects(self,area_id)
@@ -281,6 +285,7 @@ func room_obstacles(area_id:String="")->Array:
  if area_id=="":area_id=s.area
  var result=[]
  if HoldCivicArt.has_exit(area_id):result.append_array(HoldCivicArt.exit_sides(area_id))
+ if area_id==HoldHouseholds.ARCHIVE:result.append(Rect2(180,260,600,47))
  for o in room_objects(area_id):
   var r=furn_footprint(o)
   if r.has_area():result.append(r)
@@ -291,6 +296,8 @@ func room_obstacles(area_id:String="")->Array:
  return result
 func furn_footprint(o:Dictionary)->Rect2:return HoldFurnishings.footprint(o.furnishing,o.p)
 func draw_furnishing(o:Dictionary):
+ # One built-in scroll cabinet covers the two fixed shelf bays. Keep their saved bases.
+ if o.furnishing=="bookcase" and o.p in [Vector2(391,332),Vector2(450,332)] and HoldHouseholds.Kin.survey(g.state,current_area()):return
  # Every physical anvil is drawn here; the surface smith only draws his pose.
  # Active public lockboxes are rendered by the persistent storage system once.
  if o.furnishing=="chest" and ward(current_area()) and current_area()==s.area and HoldWardDesign.STORES.get(s.area,[]).has(o.p):return

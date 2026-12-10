@@ -1,5 +1,7 @@
 # Stonebridge playtest
 
+- Check whether players notice the new door beside the last three hearths after judgment. Can they read the tablet, see Skarrin blink, and find their way back without a map marker? Ask them to identify the changes on the Stonebridge model after the forge and storehouse are complete.
+
 - Ask what the two copies in the Upper Archive imply. Check that new players can still verify the seal without opening either reading. For the late campaign playtest, see [internal story notes](lore/THE_CRAFTED_PEOPLE.md).
 
 - After relighting the forge, see whether a player remembers Borin's promise and finds the new chisels at Old Workings the following morning.

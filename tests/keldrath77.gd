@@ -44,6 +44,10 @@ func run():
  await snap("household-register")
  check("unfinished work" in s.world.speech and "unfinished work" not in g.footer.text,"The Hall of Names keeps the full register in the reading panel")
  s.world.speech="";at(Vector2(480,450));await snap("hall-of-names")
+ for stop in [[Vector2(430,328),"copper leaf"],[Vector2(313,496),"loaf"],[Vector2(661,552),"grandmother"]]:
+  at(stop[0]);key(KEY_E)
+  check(s.walkable(g.player) and stop[1] in s.world.speech,"Read family detail about "+stop[1])
+  s.world.speech=""
  at(Vector2(480,610));key(KEY_E);settle();check(s.area=="crownward","Archive returns to its own Crownward doorstep")
  for room in ["room:research","room:commission"]:
   s.enter(room);settle();at(Vector2(480,550));await snap(room.trim_prefix("room:"))

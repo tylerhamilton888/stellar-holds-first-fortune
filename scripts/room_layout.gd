@@ -8,6 +8,8 @@ static func size(area:String)->Vector2:return HoldBuildingPlans.geometry(area).s
 static func exit_point(area:String)->Vector2:return HoldBuildingPlans.geometry(area).exit
 static func camera(area:String,p:Vector2,welcome:bool=false)->Vector2:
  var plan=HoldBuildingPlans.geometry(area);var r=plan.floor;var max_y=r.end.y-375
+ if area=="room:still":return Vector2(0,151)
+ if area=="room:clan_archive":return Vector2(0,76+82*smoothstep(365,545,p.y))
  if plan.template=="room:throne":return (p-Vector2(480,280)).clamp(Vector2(170,100),Vector2(maxf(170,plan.size.x-960),maxf(705,plan.size.y-475)))
  if HoldBuildingPlans.has_stairs(area) and r.size.y<=385 and r.size.x<=800:
   # Keep the room and both approaches in shot. Only a short follow is needed here.

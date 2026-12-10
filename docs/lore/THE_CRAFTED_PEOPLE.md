@@ -20,9 +20,13 @@ The Eight are real. Their image in the old teachings and the disputed Makers of 
 
 Reserve the Stillness for extraordinary harm to kin. Skarrin opened the gates of Keldrath to invaders. Rivalry, a disputed allowance or declining service could never suffice. The King hears justice, mercy or lament. Each opinion retains its own reputation effect. The living prisoner faces a record of his service, betrayal and forfeited future. Stone binds him permanently, conscious and unable to create.
 
-`invasion131.gd` still requires stage 4 and Eirik present. `thane_lines131.gd` and `thane_scene131.gd` keep beats 0–3 in court. From beat 4, `hall_of_the_still.gd` shows both facing walls in one view over the existing royal room. The two channels deliver water and nourishment indefinitely. Custodians know inherited procedures. This is the first explicit glimpse of advanced technology. No new map, recipe, research or save key.
+`invasion131.gd` still requires stage 4 and Eirik present. `thane_lines131.gd` and `thane_scene131.gd` keep beats 0–3 in court. From beat 4, `hall_of_the_still.gd` shows the tablet opposite one seamless casting. Skarrin is the first prisoner here. Only his eyes can move. The two channels deliver water and nourishment indefinitely. Custodians know inherited procedures. This is the first explicit glimpse of advanced technology. The encounter teaches no recipe or research.
 
-An in-progress trial uses its saved beat and testimony. Skip stops at unanswered testimony. Stage 5 still requires a separate investiture. Completed saves keep their original chronicle and cannot replay the verdict. Regression cases are `lodge100`, `forge147`, `mountain104` and `invasion131`, with `homestead` and `keldrath` covering the surrounding systems.
+## Rooms
+
+`settlement/kin_halls.gd` draws the family loom, feast and nine hearths. Each bay belongs to one clan. The upper survey room shows the forge and storehouse on a model using their existing completion flags. A customized loft retains its layout. After a recorded verdict, the eastern door in the Hall of Names leads to `room:still`. Look through the slit for a closer view. The visit uses ordinary room and return positions. It cannot start another court scene.
+
+An in-progress trial uses its saved beat and testimony. Skip stops at unanswered testimony. Stage 5 still requires a separate investiture. Completed saves keep their original chronicle and cannot replay the verdict. Regression cases are `lodge100`, `forge147`, `mountain104` and `invasion131`, with `room_proportions` and `keldrath77` covering room access and the register.
 
 ## Leave open
 

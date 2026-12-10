@@ -5,6 +5,7 @@ const OFFICE_STAIR=Vector2(550,495)
 const ORDINARY=Rect2(160,260,640,385)
 
 static func floor_rect(source:String,fitted:bool)->Rect2:
+ if source=="room:still":return Rect2(346,320,268,266)
  if source=="room:throne":return HoldRoyalStage.FLOOR
  if source=="room:forge":return Rect2(160,260,1020,650)
  if source=="room:communal148":return Rect2(160,260,820,452 if fitted else 520)
