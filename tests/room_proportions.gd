@@ -95,6 +95,15 @@ func test_workrooms():
  build_grid()
  var desk=Town.archive_access(g)
  check(reachable(g.player,desk),"Walk to the charter desk")
+ var model=Vector2(618,515)
+ check(reachable(g.player,model) and reachable(model,desk),"Stair, relief and archive desk share a clear aisle")
+ check(not clear_point(Vector2(618,480)),"Stonebridge relief has a solid plinth")
+ g.player=model;g.surface.use()
+ check("blue enamel" in g.surface.world.speech,"Inspect Stonebridge without opening the register")
+ var custom={"area":records,"kind":"chair","x":618,"y":475,"fixed":false}
+ g.state.surface.decor.append(custom)
+ check(not HoldHouseholds.Kin.survey(g.state,records),"Preserve saved furniture instead of adding a relief")
+ g.state.surface.decor.pop_back()
  g.player=desk;g.surface.use()
  check(g.panel_id=="frontier_archive103","Read town register with E at desk")
  g.close_panel()
@@ -110,6 +119,22 @@ func test_workrooms():
  check(Plans.geometry(area).floor.size==Layout.ORDINARY.size+Vector2(80,160),"Existing private floor and expansion")
  private_room.fitted_rooms=true
  check(Plans.geometry(area).floor.size==Layout.floor_rect(private_room.rooms[1],true).size+Vector2(80,160),"Expansion on new family plan")
+
+func test_halls():
+ var kin=HoldHouseholds.Kin
+ var s=g.surface
+ g.state.surface.invasion131={"stage":5,"trial":"lament"}
+ s.enter(HoldHouseholds.ARCHIVE);build_grid()
+ for stop in s.points():
+  if stop.action.begins_with("household_note:") or stop.action==kin.Hall.ROOM:
+   check(clear_point(stop.p) and reachable(g.player,stop.p),"Memorial aisle to "+stop.name)
+ s.enter(kin.Hall.ROOM);build_grid()
+ check(s.area==kin.Hall.ROOM,"Chamber available after lament testimony")
+ for stop in s.points():
+  if stop.action in ["still_inspect","household_note:tablet","leave"]:
+   check(reachable(g.player,stop.p),"Chamber path to "+stop.name)
+
+ g.state.surface.erase("invasion131")
 
 func test_upgrade():
  var test_state={"surface":{"frontier103":{},"decor":[],"chests":{}}}
@@ -141,6 +166,6 @@ func run():
  g.set_process(false);g.close_panel();g.transition_left=0
  Town.data(g.state).keldrath_open=true
  load("res://scripts/mountain104.gd").data(g.state).authenticated=true
- test_homes();test_workrooms();test_upgrade()
+ test_homes();test_halls();test_workrooms();test_upgrade()
  print("ROOM PROPORTIONS ",checks," checks. Failures ",failures)
  quit(0 if failures.is_empty() else 1)

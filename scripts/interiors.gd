@@ -3,6 +3,7 @@ extends RefCounted
 const A=preload("res://scripts/art.gd")
 const ROOMS={
  "kettle_loft":{"name":"Hedrik and Orla’s quarters","host":"","action":"","detail":"A shared home above the Copper Kettle."},
+ "still":{"name":"Hall of the Still","host":"","action":"","detail":"A single casting faces a tablet."},
  "clan_archive":{"name":"Hall of Names","host":"","action":"","detail":"The Folk who bear the mountain."},
  "practice":{"name":"The practice hall","host":"","action":"Review training","detail":"The safe sparring alcove beyond Borin’s forge."},
  "throne":{"name":"The King's Hall","host":"eirik","action":"Address Lord Eirik","detail":"Old kings in stone. A living lord on the dais."},

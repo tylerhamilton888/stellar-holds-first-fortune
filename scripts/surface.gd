@@ -1,5 +1,6 @@
 class_name HoldSurface
 extends RefCounted
+const Kin=preload("res://settlement/kin_halls.gd")
 # Walkable local scenes share the real game state. No map avatar or second inventory.
 const CartBank = preload("res://scripts/claim_cart_bank.gd")
 const Headworks = preload("res://scripts/pinewood_headworks.gd")
@@ -108,6 +109,9 @@ func restore():
  elif g.zone=="approach" and desired not in ["trail","greenfields"]:desired="trail"
  HoldTraditions126.ensure_lodge(g)
  area=desired;return_area=str(g.state.surface.get("return_area","hearthward"))
+ if area==Kin.Hall.ROOM:
+  if Kin.Hall.admitted(g.state):return_area=HoldHouseholds.ARCHIVE
+  else:area=HoldHouseholds.ARCHIVE;return_area="crownward"
  g.room_id="home" if area.begins_with("home:") else (area.trim_prefix("room:") if area.begins_with("room:") else "")
  var p=g.state.surface.positions.get(area,[])
  g.player=Vector2(p[0],p[1]) if p.size()==2 else spawn(area)
@@ -117,11 +121,13 @@ func restore():
  g.grounded=true;g.camera=camera_target();g.velocity=Vector2.ZERO
 func spawn(id:String)->Vector2:
  if HoldBuildingPlans.owned_room(id):return HoldRoomLayout.exit_point(id)-Vector2(0,70)
+ if id==Kin.Hall.ROOM:return Vector2(480,534)
  if id=="room:throne":return Vector2(650,1005)
  if id=="room:forge":return HoldRoomLayout.exit_point(id)-Vector2(0,70)
  if id.begins_with("room:") or id.begins_with("home:"):return Vector2(480,550)
  return {"hearthward":Vector2(1100,570),"crownward":Vector2(180,880),"forgeward":Vector2(1700,880),"trail":Vector2(245,690),"pinewood":Vector2(260,650),"greenfields":Vector2(940,285),"claim":Vector2(300,760)}.get(id,Vector2(480,600))
 func enter(id:String,at:Vector2=Vector2.INF):
+ if id==Kin.Hall.ROOM and (area!=HoldHouseholds.ARCHIVE or not Kin.Hall.admitted(g.state)):return
  arrival_left=0
  bank_time = 0;bank_job = ""
  g.invasion_work131=false
@@ -145,7 +151,8 @@ func enter(id:String,at:Vector2=Vector2.INF):
  var claim_site=id=="claim" or id.begins_with("home:") or (HoldBuildingPlans.owned_room(id) and architecture.record(HoldBuildingPlans.room_parts(id)[0]).get("area","")=="claim") or (id.begins_with("room:") and g.state.active_site=="claim" and old=="claim")
  g.state.switch_site("claim" if claim_site else "hold",g.geo)
  if id.begins_with("room:") or id.begins_with("home:"):
-  if not room():return_area=old
+  if id==Kin.Hall.ROOM:return_area=HoldHouseholds.ARCHIVE
+  elif not room():return_area=old
   elif old==HoldWorkerLodge100.ROOM and id=="room:home":return_area=HoldWorkerLodge100.ROOM
   elif old=="room:home" and id==HoldWorkerLodge100.ROOM:return_area="hearthward"
   elif id!=old:return_area="claim" if claim_site else ("crownward" if id in ["room:throne","room:research",HoldHouseholds.ARCHIVE] else "forgeward" if id in ["room:forge","room:practice"] else "hearthward")
@@ -197,6 +204,7 @@ func points()->Array:
  elif room():
   var exit_point=HoldRoomLayout.exit_point(area)
   var destination="miners' lodge" if return_area==HoldWorkerLodge100.ROOM else NAMES.get(return_area,"your claim")
+  if area==Kin.Hall.ROOM:destination="Hall of Names"
   result=[spot(exit_point.x,exit_point.y,"Leave · "+destination,"leave")]
   if HoldNeighborhood.is_home(area):
    var parts=HoldNeighborhood.parts(area)
@@ -210,7 +218,7 @@ func points()->Array:
    result.append({"p":HoldFurnishings.bedside(Vector2(290,420)),"name":"Bed · rest and save","action":"rest","bed":Vector2(290,420)});result.append(spot(735,537,"Writing desk · write home","letter"))
    if area=="room:home" and not HoldFirstVisit99.lodge_intro(g.state):result.append(spot(560,330,"Shared miners' lodge","room:lodge"))
   elif area==HoldHouseholds.LOFT:result=[]
-  elif area==HoldHouseholds.ARCHIVE:pass
+  elif area in [HoldHouseholds.ARCHIVE,Kin.Hall.ROOM]:pass
   elif area in HoldRoads.ROOMS:pass
   elif area=="room:training":
    result.append(spot(660,570,"Borin’s training notes","training_notes"))
@@ -307,6 +315,9 @@ func clear_with_obstacles(a:Vector2,b:Vector2,solids:Array)->bool:
 func use():
  var p=nearest()
  if p.is_empty():g.notify("Walk to a doorway, signpost, chest or workstation and press E.");return
+ if p.action=="still_inspect":HoldThaneScene131.inspect_casting(g);return
+ if p.action=="survey_model":
+  world.speech=Kin.model_note(g.state);world.speech_until=g.clock+12;g.notify(p.name);return
  if p.action.begins_with("household_note:"):world.speech=HoldHouseholds.note(p.action.trim_prefix("household_note:"));world.speech_until=g.clock+18;g.notify(p.name);return
  if p.action.begins_with("ward_notice:"):g.notify(HoldWardDesign.notice(p.action.trim_prefix("ward_notice:")));world.speech=HoldWardDesign.notice(p.action.trim_prefix("ward_notice:"));world.speech_until=g.clock+18;return
  if p.action.begins_with("terrace:"):g.notify("Walk along the Great Stair · movement stays in your hands.");return

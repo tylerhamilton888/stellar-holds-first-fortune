@@ -22,9 +22,17 @@ static func start_scene(g):
  g.close_panel();g.sound.stop_voice();g.fight.cancel_actions();g.invasion_work131=false
  g.velocity=Vector2.ZERO;g.swing=0;g.mining_buffer=0;g.jump_buffer=0
  scene.layer=CanvasLayer.new();scene.layer.layer=30;g.add_child(scene.layer);g.opening_scene=scene;scene.layer.add_child(scene)
+# Later visits show the same casting without replaying or saving a royal scene.
+static func inspect_casting(g):
+ if is_instance_valid(g.opening_scene) or g.surface.area!=Hall.ROOM or not Hall.admitted(g.state):return
+ var scene=HoldThaneScene131.new()
+ scene.game=g;scene.mode="still";scene.step=0
+ scene.layer=CanvasLayer.new();scene.layer.layer=30;g.add_child(scene.layer)
+ g.opening_scene=scene;scene.layer.add_child(scene)
+
 func _ready():
  game.ui.visible=false
- lines=HoldThaneLines131.lines(game,mode)
+ lines=[["SKARRIN","You can see him looking at the bridge."]] if mode=="still" else HoldThaneLines131.lines(game,mode)
  step=clampi(step,0,lines.size()-1)
  if mode=="trial" and step>1 and HoldInvasion131.data(game.state).trial=="":step=1
  for n in [game.hud,game.status,game.objectives,game.footer]:n.visible=false
@@ -36,7 +44,7 @@ func _ready():
  speaker=Label.new();speaker.position=Vector2(26,409);speaker.modulate=Color("edc98a");speaker.add_theme_font_size_override("font_size",17);ui.add_child(speaker)
  caption=Label.new();caption.position=Vector2(26,437);caption.size=Vector2(716,97);caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;caption.add_theme_font_size_override("font_size",16);ui.add_child(caption)
  next_button=game.button(ui,"Continue · Enter",advance);next_button.position=Vector2(765,462);next_button.size=Vector2(175,48)
- var skip=game.button(ui,"Skip scene · Esc",finish);skip.position=Vector2(775,5);skip.size=Vector2(165,35)
+ var skip=game.button(ui,"Return · Esc" if mode=="still" else "Skip scene · Esc",finish);skip.position=Vector2(775,5);skip.size=Vector2(165,35)
  show_line()
 func actor(id:String,p:Vector2,target:Vector2)->Dictionary:
  var a=super.actor(id,p,target)
@@ -48,6 +56,10 @@ func add_actor(id:String,p:Vector2,to:Vector2):
  cast.append(actor(id,a,b))
 func show_line():
  age=0;cast.clear();foes.clear();duration=2.0
+ if mode=="still":
+  speaker.text=lines[0][0];caption.text=lines[0][1];scene_title.text="HALL OF THE STILL"
+  next_button.text="Return to play";clock=4.5;duration=.35
+  queue_redraw();return
  var d=HoldInvasion131.data(game.state);d.beat=step
  speaker.text=lines[step][0];caption.text=lines[step][1]
  if mode=="ceremony" and step==3:caption.text=("You accepted the challenge without surrendering your claim. " if d.duel=="accept" else "You refused to make your neighbors' future a private wager. ")+caption.text
@@ -124,11 +136,13 @@ func finish():
  var d=HoldInvasion131.data(game.state)
  if mode=="ceremony" and d.duel=="":step=2;show_line();return
  if mode=="trial" and d.trial=="":step=1;show_line();return
- if not HoldInvasion131.complete_scene(game,mode):return
+ if mode!="still" and not HoldInvasion131.complete_scene(game,mode):return
  finished=true;game.ui.visible=true;game.opening_scene=null;game.velocity=Vector2.ZERO;game.walking_pose=false;game.swing=0
  if mode=="ceremony":locate("crownward",Vector2(650,800))
  for n in [game.hud,game.status,game.objectives,game.footer]:n.visible=true
- game.surface.roads.portal_cooldown=1;game.camera=game.surface.camera_target();game.notify(HoldInvasion131.goal(game));game.save_game();game.update_hud();game.queue_redraw();layer.queue_free()
+ game.surface.roads.portal_cooldown=1;game.camera=game.surface.camera_target()
+ if mode!="still":game.notify(HoldInvasion131.goal(game));game.save_game()
+ game.update_hud();game.queue_redraw();layer.queue_free()
 func objects()->Array:
  var out=[]
  for i in cast.size():out.append({"kind":"thane_actor131","p":cast[i].p,"index":i})
@@ -149,7 +163,7 @@ func draw_royal():
  var box=BOXES[frame];var r=Rect2(box[0],box[1],box[2],box[3]);var root:Vector2=BATTLE_ROOTS134[frame];var scale:float=BATTLE_SCALES134[frame]
  game.draw_texture_rect_region(BATTLE,Rect2(p+(r.position-root)*scale,r.size*scale),r)
 func _draw():
- if mode=="trial" and step>=HALL_BEAT:Hall.paint(self,clock)
+ if mode=="still" or (mode=="trial" and step>=HALL_BEAT):Hall.paint(self,clock)
 
 func draw_gate():
  var p=Vector2(1570,455)+Vector2(115*smoothstep(0,1.8,age),0)

@@ -1,4 +1,31 @@
 extends "res://tests/support/game_fixture.gd"
+const Kin=preload("res://settlement/kin_halls.gd")
+
+func visit_still():
+ var s=g.surface
+ var verdict=HoldInvasion131.data(g.state).duplicate(true)
+ s.enter(HoldHouseholds.ARCHIVE);settle()
+ at(Kin.DOOR);key(KEY_E);settle()
+ check(s.area==Kin.Hall.ROOM and s.walkable(g.player),"Enter the small chamber from the register hall")
+ if s.area!=Kin.Hall.ROOM:return
+ var casting=HoldFurnishings.silhouette("still_casting",Kin.CASTING)
+ check(casting.size.y<=66 and casting.size.y>=54 and casting.size.x<=46,"Casting fits a standing dwarf")
+ check(s.world.room_objects().filter(func(o):return o.furnishing=="still_casting").size()==1,"Skarrin is alone")
+ check(not s.walkable(Kin.CASTING) and not s.walkable(Kin.TABLET),"Both stone bases are solid")
+ check(Kin.Hall.blink(0)==0 and Kin.Hall.blink(5.69)>.99 and Kin.Hall.blink(6)==0,"The slit closes briefly")
+ g.save_game();g.start_game(true);settle()
+ check(s.area==Kin.Hall.ROOM and s.return_area==HoldHouseholds.ARCHIVE,"Chamber survives reload")
+ at(Vector2(482,506));key(KEY_E)
+ check("Stonebridge" in s.world.speech and "gates" in s.world.speech,"Tablet records service and treachery")
+ s.world.speech=""
+ at(Vector2(516,415));await shot("skarrin")
+ key(KEY_E);settle()
+ check(g.opening_scene is HoldThaneScene131 and g.opening_scene.mode=="still","Inspect the slit without starting another trial")
+ if is_instance_valid(g.opening_scene):g.opening_scene.finish();settle()
+ check(HoldInvasion131.data(g.state)==verdict,"Visiting preserves testimony, stage and reputation")
+ at(HoldRoomLayout.exit_point(s.area));key(KEY_E);settle()
+ check(s.area==HoldHouseholds.ARCHIVE and s.return_area=="crownward" and s.walkable(g.player),"Return to the Hall of Names and retain its street exit")
+
 func shot(name:String):
  g.update_hud();g.sync_hud_controls();g.queue_redraw()
  for i in 30:await process_frame
@@ -125,12 +152,16 @@ func run():
  g.surface.enter("crownward");settle();at(HoldInvasion131.point(g,Vector2(780,720)))
  check(HoldInvasion131.start(g,"return"),"King returns after securing city")
  await watch("return")
+ g.surface.enter(HoldHouseholds.ARCHIVE);settle()
+ g.surface.enter(Kin.Hall.ROOM)
+ check(g.surface.area==HoldHouseholds.ARCHIVE and not g.surface.points().any(func(p):return p.action==Kin.Hall.ROOM),"No chamber before sentencing")
  hall();check(HoldInvasion131.start(g,"trial"),"Captured Skarrin receives trial")
  var known=g.state.tech.duplicate(true)
  await watch("trial","justice")
  check(g.state.tech==known,"Witnessing the Engine grants no research")
  check(not HoldInvasion131.complete_scene(g,"trial"),"Verdict cannot resolve twice")
  check(HoldInvasion131.data(g.state).stage==5 and not HoldInvasion131.data(g.state).thane,"Verdict does not silently grant title")
+ await visit_still()
  hall();check(not HoldInvasion131.start(g,"trial"),"Revisiting Eirik cannot repeat the sentence")
  check(HoldInvasion131.start(g,"investiture"),"Earned investiture begins")
  await watch("investiture")

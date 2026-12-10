@@ -27,11 +27,12 @@ static func lines(g,mode:String)->Array:
    ["YOUR TESTIMONY","The court waits. The betrayal is established; your words will tell your neighbors what you make of it."],
    ["HIGH KING EIRIK","Skarrin, your walls still hold. Your drains still carry water. The families who trusted your work trusted you with the gate."],
    ["HIGH KING EIRIK","You opened it to the invaders. For that betrayal I pronounce the Stillness. You will live, bound in stone forever. Your hands will have no further part in the making of this world."],
-   ["THE HALL OF THE STILL","Across from Skarrin, the last letter is cut into the tablet. He can see it through the narrow slit. Below his eyes, two threads of light move beneath seamless metal."],
-   [name,"Ivar, he’s awake in there. How do they get him food and water?"],
-   ["IVAR DEEPMEASURE","Watch the two channels. Water in the blue, nourishment in the gold. The Perpetual Engine measures out each drop for him. It will go on doing that forever."],
+   ["THE HALL OF THE STILL","One casting, scarcely taller than a Dwarf. Through a slit in the stone, Skarrin can see the bridge carved on the tablet. His eyes blink."],
+   [name,"He’s the only one here. How do they get him food and water?"],
+   ["IVAR DEEPMEASURE","The first in Keldrath. See those two threads? Water in the blue, nourishment in the gold. The Perpetual Engine will measure out each drop for him forever."],
    [name,"There’s no fire. No wheel turning. What keeps it running?"],
    ["IVAR DEEPMEASURE","I’ve spent centuries looking for that page. We know the order of the seals. We couldn’t make so much as one of them."],
+   ["THE TABLET",preload("res://scripts/hall_of_the_still.gd").inscription()],
    ["IVAR DEEPMEASURE","I walked the length of his retaining wall this morning. I keep thinking of all the walls he had left in him."]]
   "investiture":return [
    ["HIGH KING EIRIK","Keldrath needs timber, iron, food, and hands that can be trusted. Your mountain has all the beginnings of a good Hold. You have shown us what you will do with them."],

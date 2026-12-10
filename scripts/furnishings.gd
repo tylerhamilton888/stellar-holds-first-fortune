@@ -41,6 +41,11 @@ const ITEMS={
  "table":{"title":"Oak table","art":2,"size":Vector2(57,47),"base":Rect2(-26,-26,52,26),"cost":{"wood":3,"stone":2}},
  "chair":{"title":"Carved chair","art":3,"size":Vector2(25,35),"base":Rect2(-11,-13,22,13),"cost":{"wood":2}},
  "counter":{"title":"Tavern counter","art":4,"size":Vector2(108,60),"base":Rect2(-51,-27,102,27),"cost":{"wood":8,"stone":2}},
+ "family_table":{"title":"Namesday table","size":Vector2(154,61),"base":Rect2(-73,-51,146,51),"cost":{}},
+ "family_loom":{"title":"Family loom","size":Vector2(100,73),"base":Rect2(-46,-25,92,25),"cost":{}},
+ "survey_model":{"title":"Stonebridge model","size":Vector2(114,81),"base":Rect2(-53,-54,106,54),"cost":{}},
+ "still_casting":{"title":"Skarrin","size":Vector2(40,63),"base":Rect2(-18,-20,36,20),"cost":{}},
+ "still_tablet":{"title":"Skarrin’s tablet","size":Vector2(43,45),"base":Rect2(-20,-26,40,26),"cost":{}},
  "archive_desk":{"title":"Archive register","base_kind":"desk","cost":{}},
  "desk":{"title":"Writing desk","art":5,"size":Vector2(66,53),"base":Rect2(-30,-27,60,27),"cost":{"wood":5,"stone":2}},
  "bookcase":{"title":"Low bookcase","art":6,"size":Vector2(50,44),"base":Rect2(-23,-14,46,14),"cost":{"wood":5,"stone":4}},
@@ -63,12 +68,13 @@ static func silhouette(kind:String,p:Vector2)->Rect2:
 # Tall foreground fixtures keep their real footprint but reveal a Dwarf behind them.
 static func foreground_alpha(kind:String,p:Vector2,player:Vector2)->float:
  var item=geometry(kind)
- if item.size.y-item.base.size.y<55 or player.y>=p.y+float(ITEMS.get(kind,{}).get("sort_offset",0)):return 1.0
+ if (kind not in ["family_loom","still_casting"] and item.size.y-item.base.size.y<55) or player.y>=p.y+float(ITEMS.get(kind,{}).get("sort_offset",0)):return 1.0
  var actor=Rect2(player-Vector2(16,58),Vector2(32,58))
  return .38 if silhouette(kind,p).intersects(actor) else 1.0
 static func draw(n:CanvasItem,p:Vector2,kind:String,tint:Color=Color.WHITE):
  var item=geometry(kind)
- if kind=="civic_ledger":n.draw_texture_rect(CIVIC_LEDGER,silhouette(kind,p),false,tint)
+ if kind in preload("res://settlement/kin_halls.gd").CROPS:preload("res://settlement/kin_halls.gd").draw_prop(n,kind,silhouette(kind,p),tint)
+ elif kind=="civic_ledger":n.draw_texture_rect(CIVIC_LEDGER,silhouette(kind,p),false,tint)
  elif kind=="ledger_memorial":draw_memorial(n,silhouette(kind,p),tint)
  elif kind=="ancestral_shrine":HoldLooseProps.draw(n,silhouette(kind,p),"plinth",tint)
  elif kind.begins_with("royal_"):
